@@ -1,11 +1,86 @@
-from django.views.generic import ListView
+from typing import TYPE_CHECKING
 
+from django.shortcuts import get_object_or_404
+from django.urls import reverse
+from django.views.generic import CreateView
+from django.views.generic import DetailView
+from django.views.generic import ListView
+from django.views.generic import UpdateView
+
+from alpine_htmx_practice.projects.models import Project
+from alpine_htmx_practice.tasks.forms import TaskForm
 from alpine_htmx_practice.tasks.models import Task
+
+if TYPE_CHECKING:
+    from django.forms import ModelForm
 
 
 class TasksListView(ListView):
     model = Task
-    template_name = "pages/projects/list_tasks.html"
+    template_name = "pages/tasks/list_tasks.html"
 
     def get_queryset(self):
         return super().get_queryset().filter(project_id=self.kwargs["project_id"])
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["project"] = get_object_or_404(Project, pk=self.kwargs["project_id"])
+
+        return context
+
+
+class TasksCreateView(CreateView):
+    model = Task
+    form_class = TaskForm
+    template_name = "partials/tasks/task_form.html"
+
+    def form_valid(self, form: ModelForm[Task]):
+        form.instance.project = get_object_or_404(Project, pk=self.kwargs["project_id"])
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(
+            {
+                "hx_post": reverse(
+                    "tasks:create",
+                    kwargs={"project_id": self.kwargs["project_id"]},
+                ),
+                "hx_target": "#tasksList",
+                "hx_swap": "afterbegin",
+                "action_to_call": "Create",
+            },
+        )
+
+        return context
+
+    def get_success_url(self):
+        return reverse("tasks:list-item", kwargs={"pk": self.object.pk})
+
+
+class TasksUpdateView(UpdateView):
+    model = Task
+    form_class = TaskForm
+    template_name = "partials/tasks/task_form.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(
+            {
+                "hx_post": reverse("tasks:update", kwargs={"pk": self.object.pk}),
+                "hx_target": f"#task{self.object.pk}",
+                "hx_swap": "outerHTML",
+                "action_to_call": "Update",
+            },
+        )
+
+        return context
+
+    def get_success_url(self):
+        return reverse("tasks:list-item", kwargs={"pk": self.object.pk})
+
+
+class TaskListItemView(DetailView):
+    model = Task
+    context_object_name = "task"
+    template_name = "partials/tasks/task_list_item.html"

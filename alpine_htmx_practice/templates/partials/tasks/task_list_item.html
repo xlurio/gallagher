@@ -1,0 +1,16 @@
+<tr id="task{{ task.pk }}"
+    hx-get="{% url 'tasks:update' pk=task.pk %}"
+    hx-target="#taskFormContainer"
+    data-bs-toggle="modal"
+    data-bs-target="#taskFormModal"
+    role="button">
+    <th scope="row">
+        {{ task.title }}
+    </th>
+    <td>
+        {{ task.get_status_display|capfirst }}
+    </td>
+    <td>
+        {{ task.get_priority_display|capfirst }}
+    </td>
+</tr>

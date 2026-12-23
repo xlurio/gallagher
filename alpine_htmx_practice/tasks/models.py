@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from alpine_htmx_practice.projects.models import Project
 
     TaskStatus = Literal["TODO", "IN_PROGRESS", "DONE"]
-    TaskPriority = Literal["LOW", "MEDIUM", "HIGH"]
+    TaskPriority = Literal[0, 1, 2]
 
 
 class TaskStatusEnum(enums.TextChoices):
@@ -40,12 +40,13 @@ class Task(BaseModel):
         _("status"),
         choices=TaskStatusEnum,
     )
-    priority: models.TextField[TaskPriority, TaskPriority] = models.CharField(
+    priority: models.IntegerField[TaskPriority, TaskPriority] = models.IntegerField(
         _("priority"),
         choices=TaskPriorityEnum,
     )
     due_date: models.DateField[date | None, date | None] = models.DateField(
-        _("due_date"),
+        _("due date"),
         null=True,
+        blank=True,
         default=None,
     )
