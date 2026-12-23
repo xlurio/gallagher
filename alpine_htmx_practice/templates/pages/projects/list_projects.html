@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h2>Projects</h2>
+  <div class="container">
+    <button type="button"
+            class="btn btn-primary"
+            hx-get="{% url 'projects:create' %}"
+            hx-target="#projectFormContainer"
+            data-bs-toggle="modal"
+            data-bs-target="#projectFormModal"
+            >
+        Create project
+    </button>
+    <ul id="projectsList" class="list-group my-1">
+        {% for project in object_list %}
+            {% include 'partials/projects/project_list_item.html' with project=project %}
+        {% endfor %}
+    </ul>
+  </div>
+{% endblock content %}
+{% block modal %}
+<div class="modal fade" id="projectFormModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div id="projectFormContainer" class="modal-content">
+    </div>
+  </div>
+</div>
+{% endblock modal %}
