@@ -35,10 +35,14 @@ class Task(BaseModel):
         verbose_name=_("project"),
     )
     title: models.CharField[str, str] = models.CharField(_("title"))
-    description: models.TextField[str, str] = models.TextField(_("description"))
+    description: models.TextField[str, str] = models.TextField(
+        _("description"),
+        blank=True,
+    )
     status: models.TextField[TaskStatus, TaskStatus] = models.CharField(
         _("status"),
         choices=TaskStatusEnum,
+        default=TaskStatusEnum.TODO,
     )
     priority: models.IntegerField[TaskPriority, TaskPriority] = models.IntegerField(
         _("priority"),

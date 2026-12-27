@@ -1,5 +1,7 @@
-<a class="text-decoration-none" href="{% url 'tasks:list' project_id=project.pk %}">
-    <li class="list-group-item" id="project{{project.pk}}">
+<a class="text-decoration-none" 
+   href="{% url 'tasks:list' project_id=project.pk %}"
+   id="project{{ project.pk }}">
+    <li class="list-group-item">
         <div class="container">
             <div class="row">
                 <div class="col">
@@ -16,11 +18,19 @@
             </div>
             <div class="row">
                 <div class="col text-end">
+                    <button class="btn btn-danger"
+                            hx-delete="{% url 'projects:delete' pk=project.pk %}"
+                            hx-target="#project{{ project.pk }}"
+                            hx-swap="outerHTML"
+                            hx-on:click="event.preventDefault()">
+                        Delete
+                    </button>
                     <button class="btn btn-primary"
                             hx-get="{% url 'projects:update' pk=project.pk %}"
                             hx-target="#projectFormContainer"
                             data-bs-toggle="modal"
-                            data-bs-target="#projectFormModal">
+                            data-bs-target="#projectFormModal"
+                            hx-on:click="event.preventDefault()">
                         Update
                     </button>
                 </div>

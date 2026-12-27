@@ -1,12 +1,16 @@
 from typing import TYPE_CHECKING
 
+from django.http import HttpRequest
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
+from django.views.decorators.http import require_http_methods
 from django.views.generic import CreateView
 from django.views.generic import DetailView
 from django.views.generic import UpdateView
 from django_filters.views import FilterView
 
+from alpine_htmx_practice.core.views import HtmxModalFormMixin
 from alpine_htmx_practice.projects.models import Project
 from alpine_htmx_practice.tasks.filtersets import TaskFilterSet
 from alpine_htmx_practice.tasks.forms import TaskForm
@@ -36,10 +40,11 @@ class TasksListView(FilterView):
         return ["pages/tasks/list_tasks.html"]
 
 
-class TasksCreateView(CreateView):
+class TasksCreateView(HtmxModalFormMixin, CreateView):
     model = Task
     form_class = TaskForm
     template_name = "partials/tasks/task_form.html"
+    htmx_form_target = "#taskFormContainer"
 
     def form_valid(self, form: ModelForm[Task]):
         form.instance.project = get_object_or_404(Project, pk=self.kwargs["project_id"])
@@ -65,10 +70,11 @@ class TasksCreateView(CreateView):
         return reverse("tasks:list-item", kwargs={"pk": self.object.pk})
 
 
-class TasksUpdateView(UpdateView):
+class TasksUpdateView(HtmxModalFormMixin, UpdateView):
     model = Task
     form_class = TaskForm
     template_name = "partials/tasks/task_form.html"
+    htmx_form_target = "#taskFormContainer"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -91,3 +97,11 @@ class TaskListItemView(DetailView):
     model = Task
     context_object_name = "task"
     template_name = "partials/tasks/task_list_item.html"
+
+
+@require_http_methods(["DELETE"])
+def delete_task(request: HttpRequest, **kwargs) -> HttpResponse:
+    get_object_or_404(Task, pk=kwargs["pk"]).delete()
+    # htmx does not swap on 204 by default, so return an empty 200 to let
+    # hx-swap="outerHTML" remove the element from the DOM.
+    return HttpResponse(status=200)

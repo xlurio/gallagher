@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block content %}
   <h2>Projects</h2>
   <div class="container">
@@ -25,3 +26,6 @@
   </div>
 </div>
 {% endblock modal %}
+{% block inline_javascript %}
+  <script src="{% static 'js/pages/projects/list_projects.js' %}"></script>
+{% endblock inline_javascript %}

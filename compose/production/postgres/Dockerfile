@@ -1,4 +1,4 @@
-FROM docker.io/postgres:18
+FROM paradedb/paradedb:pg18
 
 COPY ./compose/production/postgres/maintenance /usr/local/bin/maintenance
 RUN chmod +x /usr/local/bin/maintenance/*
