@@ -1,13 +1,7 @@
 from django import forms
 
+from alpine_htmx_practice.core.forms.widgets import HTML5DateInput
 from alpine_htmx_practice.tasks.models import Task
-
-
-class HTML5DateInput(forms.DateInput):
-    input_type = "date"
-
-    def __init__(self, attrs=None, format="%Y-%m-%d") -> None:  # noqa: A002
-        super().__init__(attrs, format)
 
 
 class TaskForm(forms.ModelForm):

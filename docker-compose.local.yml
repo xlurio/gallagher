@@ -1,7 +1,6 @@
 volumes:
   alpine_htmx_practice_local_postgres_data: {}
   alpine_htmx_practice_local_postgres_data_backups: {}
-  
 
 services:
   django:
@@ -20,8 +19,10 @@ services:
       - path: ./.envs/.local/.postgres
         required: false
     ports:
-      - '8000:8000'
+      - "8000:8000"
     command: /start
+    tty: true
+    stdin_open: true
 
   postgres:
     build:

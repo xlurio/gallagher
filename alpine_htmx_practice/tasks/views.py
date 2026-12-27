@@ -4,10 +4,11 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.views.generic import CreateView
 from django.views.generic import DetailView
-from django.views.generic import ListView
 from django.views.generic import UpdateView
+from django_filters.views import FilterView
 
 from alpine_htmx_practice.projects.models import Project
+from alpine_htmx_practice.tasks.filtersets import TaskFilterSet
 from alpine_htmx_practice.tasks.forms import TaskForm
 from alpine_htmx_practice.tasks.models import Task
 
@@ -15,9 +16,9 @@ if TYPE_CHECKING:
     from django.forms import ModelForm
 
 
-class TasksListView(ListView):
+class TasksListView(FilterView):
     model = Task
-    template_name = "pages/tasks/list_tasks.html"
+    filterset_class = TaskFilterSet
 
     def get_queryset(self):
         return super().get_queryset().filter(project_id=self.kwargs["project_id"])
@@ -27,6 +28,12 @@ class TasksListView(ListView):
         context["project"] = get_object_or_404(Project, pk=self.kwargs["project_id"])
 
         return context
+
+    def get_template_names(self):
+        if self.request.headers.get("hx-request") == "true":
+            return ["partials/tasks/task_partial_list.html"]
+
+        return ["pages/tasks/list_tasks.html"]
 
 
 class TasksCreateView(CreateView):
