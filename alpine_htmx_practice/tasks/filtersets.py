@@ -1,8 +1,6 @@
 import django_filters as filters
 from django import forms
-from django.db import models
 
-from alpine_htmx_practice.core.forms.widgets import HTML5DateInput
 from alpine_htmx_practice.tasks.models import Task
 from alpine_htmx_practice.tasks.models import TaskPriorityEnum
 from alpine_htmx_practice.tasks.models import TaskStatusEnum
@@ -27,10 +25,4 @@ class TaskFilterSet(filters.FilterSet):
 
     class Meta:
         model = Task
-        fields = {"status": ["in"], "priority": ["in"], "due_date": ["gte", "lte"]}
-        filter_overrides = {
-            models.DateField: {
-                "filter_class": filters.DateFilter,
-                "extra": lambda f: {"widget": HTML5DateInput},
-            },
-        }
+        fields = {"status": ["in"], "priority": ["in"]}
