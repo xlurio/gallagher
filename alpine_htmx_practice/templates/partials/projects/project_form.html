@@ -1,20 +1,21 @@
 {% load crispy_forms_tags %}
+
 <div class="modal-header">
-    <h3 class="modal-title fs-5">{{ action_to_call }} Project</h3>
-    <button type="button"
-            class="btn-close"
-            data-bs-dismiss="modal"
-            aria-label="Close"></button>
+  <h3 class="modal-title fs-5">{{ action_to_call }} Project</h3>
+  <button type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"></button>
 </div>
 <form hx-post="{{ hx_post }}"
       hx-target="{{ hx_target }}"
       hx-swap="{{ hx_swap }}">
-    <div class="modal-body">
-        {% csrf_token %}
-        {{ form|crispy }}
-    </div>
-    <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary">{{ action_to_call }}</button>
-    </div>
+  <div class="modal-body">
+    {% csrf_token %}
+    {{ form|crispy }}
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+    <button type="submit" class="btn btn-primary">{{ action_to_call }}</button>
+  </div>
 </form>

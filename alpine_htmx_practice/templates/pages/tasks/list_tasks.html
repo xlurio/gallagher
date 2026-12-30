@@ -1,6 +1,8 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+
 {% load crispy_forms_tags %}
 {% load static %}
+
 {% block content %}
   <h2>{{ project.name }}</h2>
   <h3>Tasks</h3>
@@ -12,40 +14,27 @@
                 hx-get="{% url 'tasks:create' project_id=project.pk %}"
                 hx-target="#taskFormContainer"
                 data-bs-toggle="modal"
-                data-bs-target="#taskFormModal"
-        >
-            Create task
-        </button>
+                data-bs-target="#taskFormModal">Create task</button>
       </div>
       <div class="col text-end">
         <button type="button"
                 class="btn btn-primary"
                 data-bs-toggle="offcanvas"
                 data-bs-target="#filterOffcanvas"
-                aria-controls="filterOffcanvas">
-          Filter
-        </button>
+                aria-controls="filterOffcanvas">Filter</button>
       </div>
     </div>
     <table class="table">
       <thead>
         <tr>
-          <th scope="col">
-            Name
-          </th>
-          <th scope="col">
-            Status
-          </th>
-          <th scope="col">
-            Priority
-          </th>
-          <th scope="col">
-            Actions
-          </th>
+          <th scope="col">Name</th>
+          <th scope="col">Status</th>
+          <th scope="col">Priority</th>
+          <th scope="col">Actions</th>
         </tr>
       </thead>
       <tbody id="tasksList">
-        {% include 'partials/tasks/task_partial_list.html' %}
+        {% include "partials/tasks/task_partial_list.html" %}
       </tbody>
     </table>
     {% if open_task %}
@@ -60,43 +49,40 @@
   </div>
 {% endblock content %}
 {% block modal %}
-<div class="modal fade" id="taskFormModal" tabindex="-1" aria-labelledby="taskFormModal" aria-hidden="true">
-  <div class="modal-dialog">
-    <div id="taskFormContainer" class="modal-content"></div>
+  <div class="modal fade"
+       id="taskFormModal"
+       tabindex="-1"
+       aria-labelledby="taskFormModal"
+       aria-hidden="true">
+    <div class="modal-dialog">
+      <div id="taskFormContainer" class="modal-content"></div>
+    </div>
   </div>
-</div>
-<div class="offcanvas offcanvas-end"
-     tabindex="-1"
-     id="filterOffcanvas"
-     aria-labelledby="filterOffcanvasLabel">
-  <div class="offcanvas-header">
-    <h5 class="offcanvas-title"
-        id="filterOffcanvasLabel">
-      Offcanvas
-    </h5>
+  <div class="offcanvas offcanvas-end"
+       tabindex="-1"
+       id="filterOffcanvas"
+       aria-labelledby="filterOffcanvasLabel">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title" id="filterOffcanvasLabel">Offcanvas</h5>
+    </div>
+    <div class="offcanvas-body">
+      <form id="taskFilterForm"
+            hx-get="{% url 'tasks:list' project_id=project.id %}"
+            hx-target="#tasksList"
+            hx-swap="innerHTML"
+            hx-push-url="true">
+        {{ filter.form|crispy }}
+        <button id="taskFilterClearBtn"
+                type="button"
+                class="btn btn-secondary"
+                hx-get="{% url 'tasks:list' project_id=project.id %}"
+                hx-target="#tasksList"
+                hx-swap="innerHTML"
+                hx-push-url="true">Clear</button>
+        <button type="submit" class="btn btn-primary">Filter</button>
+      </form>
+    </div>
   </div>
-  <div class="offcanvas-body">
-    <form id="taskFilterForm"
-          hx-get="{% url 'tasks:list' project_id=project.id %}"
-          hx-target="#tasksList"
-          hx-swap="innerHTML"
-          hx-push-url="true">
-      {{ filter.form|crispy }}
-      <button id="taskFilterClearBtn"
-              type="button"
-              class="btn btn-secondary"
-              hx-get="{% url 'tasks:list' project_id=project.id %}"
-              hx-target="#tasksList"
-              hx-swap="innerHTML"
-              hx-push-url="true">
-        Clear
-      </button>
-      <button class="btn btn-primary">
-        Filter
-      </button>
-    </form>
-  </div>
-</div>
 {% endblock modal %}
 {% block inline_javascript %}
   <script src="{% static 'js/pages/tasks/list_tasks.js' %}"></script>

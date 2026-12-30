@@ -1,5 +1,7 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+
 {% load static %}
+
 {% block content %}
   <h2>Projects</h2>
   <div class="container">
@@ -8,23 +10,24 @@
             hx-get="{% url 'projects:create' %}"
             hx-target="#projectFormContainer"
             data-bs-toggle="modal"
-            data-bs-target="#projectFormModal"
-            >
-        Create project
-    </button>
+            data-bs-target="#projectFormModal">Create project</button>
     <ul id="projectsList" class="list-group my-1">
-        {% for project in object_list %}
-            {% include 'partials/projects/project_list_item.html' with project=project %}
-        {% endfor %}
+      {% for project in object_list %}
+        {% include "partials/projects/project_list_item.html" with project=project %}
+      {% endfor %}
     </ul>
   </div>
 {% endblock content %}
 {% block modal %}
-<div class="modal fade" id="projectFormModal" tabindex="-1" aria-labelledby="projectFormModal" aria-hidden="true">
-  <div class="modal-dialog">
-    <div id="projectFormContainer" class="modal-content"></div>
+  <div class="modal fade"
+       id="projectFormModal"
+       tabindex="-1"
+       aria-labelledby="projectFormModal"
+       aria-hidden="true">
+    <div class="modal-dialog">
+      <div id="projectFormContainer" class="modal-content"></div>
+    </div>
   </div>
-</div>
 {% endblock modal %}
 {% block inline_javascript %}
   <script src="{% static 'js/pages/projects/list_projects.js' %}"></script>
