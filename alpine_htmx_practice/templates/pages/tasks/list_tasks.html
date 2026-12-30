@@ -3,6 +3,10 @@
 {% load crispy_forms_tags %}
 {% load static %}
 
+{% block project_js %}
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"
+          defer></script>
+{% endblock project_js %}
 {% block content %}
   <h2>{{ project.name }}</h2>
   <h3>Tasks</h3>
@@ -24,19 +28,15 @@
                 aria-controls="filterOffcanvas">Filter</button>
       </div>
     </div>
-    <table class="table">
-      <thead>
-        <tr>
-          <th scope="col">Name</th>
-          <th scope="col">Status</th>
-          <th scope="col">Priority</th>
-          <th scope="col">Actions</th>
-        </tr>
-      </thead>
-      <tbody id="tasksList">
-        {% include "partials/tasks/task_partial_list.html" %}
-      </tbody>
-    </table>
+    <div class="row">
+      {% for status_value, status_label in status_list %}
+        <div class="col">
+          <h4>{{ status_label|capfirst }}</h4>
+          <div hx-get="{% url 'tasks:list' project_id=project.id %}?status={{ status_value }}"
+               hx-trigger="load"></div>
+        </div>
+      {% endfor %}
+    </div>
     {% if open_task %}
       {# Fetches the requested task's form into the modal; list_tasks.js shows it. #}
       <button type="button"

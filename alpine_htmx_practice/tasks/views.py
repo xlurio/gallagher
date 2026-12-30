@@ -16,6 +16,7 @@ from alpine_htmx_practice.tasks.filtersets import TaskFilterSet
 from alpine_htmx_practice.tasks.filtersets import TaskTermSearchFilterSet
 from alpine_htmx_practice.tasks.forms import TaskForm
 from alpine_htmx_practice.tasks.models import Task
+from alpine_htmx_practice.tasks.models import TaskStatusEnum
 
 if TYPE_CHECKING:
     from django.forms import ModelForm
@@ -26,12 +27,22 @@ class TasksListView(FilterView):
     filterset_class = TaskFilterSet
 
     def get_queryset(self):
-        return super().get_queryset().filter(project_id=self.kwargs["project_id"])
+        status_filter = self.request.GET.get("status")
+
+        return (
+            super()
+            .get_queryset()
+            .filter(
+                project_id=self.kwargs["project_id"],
+                **({"status": status_filter} if status_filter else {}),
+            )
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["project"] = get_object_or_404(Project, pk=self.kwargs["project_id"])
         context["open_task"] = self.get_open_task()
+        context["status_list"] = TaskStatusEnum.choices
 
         return context
 

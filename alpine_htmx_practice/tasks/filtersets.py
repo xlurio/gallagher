@@ -11,7 +11,6 @@ from paradedb.search import ParadeDB
 
 from alpine_htmx_practice.tasks.models import Task
 from alpine_htmx_practice.tasks.models import TaskPriorityEnum
-from alpine_htmx_practice.tasks.models import TaskStatusEnum
 
 if TYPE_CHECKING:
     from django.db.models import QuerySet
@@ -23,11 +22,6 @@ class TaskFilterSet(filters.FilterSet):
     # makes django-filter build `Q(status__in="TODO")`, which Django expands
     # into one lookup per character (`IN ('T', 'O', 'D', 'O')`) and therefore
     # matches nothing.
-    status__in = filters.MultipleChoiceFilter(
-        field_name="status",
-        choices=TaskStatusEnum.choices,
-        widget=forms.SelectMultiple(choices=TaskStatusEnum.choices),
-    )
     priority__in = filters.MultipleChoiceFilter(
         field_name="priority",
         choices=TaskPriorityEnum.choices,

@@ -44,6 +44,8 @@
               integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"
               crossorigin="anonymous"></script>
       <!-- place project specific Javascript in this file -->
+      {% block project_js %}
+      {% endblock project_js %}
     {% endblock javascript %}
   </head>
   <body class="{% block bodyclass %}{% endblock bodyclass %}"

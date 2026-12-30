@@ -1,16 +1,23 @@
-<tr id="task{{ task.pk }}"
-    hx-get="{% url 'tasks:update' pk=task.pk %}"
-    hx-target="#taskFormContainer"
-    role="button">
-  <th scope="row">{{ task.title }}</th>
-  <td>{{ task.get_status_display|capfirst }}</td>
-  <td>{{ task.get_priority_display|capfirst }}</td>
-  <td>
-    <button type="button"
-            class="btn btn-danger"
-            hx-delete="{% url 'tasks:delete' pk=task.pk %}"
-            hx-target="#task{{ task.pk }}"
-            hx-swap="outerHTML"
-            hx-on:click="event.stopPropagation()">Delete</button>
-  </td>
-</tr>
+<div id="task{{ task.pk }}"
+     hx-get="{% url 'tasks:update' pk=task.pk %}"
+     hx-target="#taskFormContainer"
+     role="button"
+     class="row">
+  <div class="row">
+    <div class="col" scope="row">
+      <h5>{{ task.title }}</h5>
+    </div>
+    <div class="col text-end">{{ task.get_status_display|capfirst }}</div>
+  </div>
+  <div class="row">
+    <div class="col">{{ task.get_priority_display|capfirst }}</div>
+    <div class="col text-end">
+      <button type="button"
+              class="btn btn-danger"
+              hx-delete="{% url 'tasks:delete' pk=task.pk %}"
+              hx-target="#task{{ task.pk }}"
+              hx-swap="outerHTML"
+              hx-on:click="event.stopPropagation()">Delete</button>
+    </div>
+  </div>
+</div>
