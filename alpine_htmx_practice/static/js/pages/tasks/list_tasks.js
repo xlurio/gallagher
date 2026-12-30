@@ -18,6 +18,13 @@ window.addEventListener("load", () => {
     taskFormModal.show();
   });
 
+  // Task search results link here with ?task=<pk>; trigger the hidden button so
+  // htmx loads that task's form and the swap above opens its modal.
+  const autoOpenTaskButton = document.getElementById("autoOpenTaskButton");
+  if (autoOpenTaskButton) {
+    htmx.trigger(autoOpenTaskButton, "click");
+  }
+
   // Close the modal only after htmx actually submitted the form. Dismissing it
   // on the submit click would hide the browser's validation message whenever
   // the form is invalid, since native validation prevents the submit event.

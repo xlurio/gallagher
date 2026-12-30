@@ -96,6 +96,7 @@
     <div id="searchResultsContainer"
          x-show="isSearching"
          x-transition
+         @mousedown.prevent="isSearching = true"
          class="position-relative w-100">
     </div>
   </div>

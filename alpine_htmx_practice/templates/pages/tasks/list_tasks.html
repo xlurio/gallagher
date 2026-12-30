@@ -48,6 +48,15 @@
         {% include 'partials/tasks/task_partial_list.html' %}
       </tbody>
     </table>
+    {% if open_task %}
+      {# Fetches the requested task's form into the modal; list_tasks.js shows it. #}
+      <button type="button"
+              id="autoOpenTaskButton"
+              class="d-none"
+              hx-get="{% url 'tasks:update' pk=open_task.pk %}"
+              hx-target="#taskFormContainer"
+              hx-swap="innerHTML"></button>
+    {% endif %}
   </div>
 {% endblock content %}
 {% block modal %}

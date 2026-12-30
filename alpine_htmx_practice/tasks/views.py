@@ -31,8 +31,24 @@ class TasksListView(FilterView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["project"] = get_object_or_404(Project, pk=self.kwargs["project_id"])
+        context["open_task"] = self.get_open_task()
 
         return context
+
+    def get_open_task(self) -> Task | None:
+        """Return the task requested via ``?task=<pk>``, if any.
+
+        Task search results link here with the task to display so its detail
+        modal opens along with the page.
+        """
+        task_pk = self.request.GET.get("task")
+        if not task_pk or not task_pk.isdigit():
+            return None
+
+        return Task.objects.filter(
+            pk=int(task_pk),
+            project_id=self.kwargs["project_id"],
+        ).first()
 
     def get_template_names(self):
         if self.request.headers.get("hx-request") == "true":
