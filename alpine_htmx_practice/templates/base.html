@@ -80,6 +80,25 @@
       </div>
     </nav>
   </div>
+  <div x-data="{isSearching: false}"
+       class="mx-2">
+    <input hx-get="{% url 'tasks:search' %}"
+          hx-target="#searchResultsContainer"
+          name="q"
+          type="text"
+          hx-trigger="keyup changed delay:400ms"
+          @keyup="isSearching = true"
+          @change="isSearching = true"
+          @blur="isSearching = false"
+          placeholder="Search task..."
+          aria-label="Search"
+          class="form-control"/>
+    <div id="searchResultsContainer"
+         x-show="isSearching"
+         x-transition
+         class="position-relative w-100">
+    </div>
+  </div>
   <div class="container">
     {% if messages %}
       {% for message in messages %}

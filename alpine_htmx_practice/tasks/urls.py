@@ -2,6 +2,7 @@ from django.urls import path
 
 from alpine_htmx_practice.tasks.views import TaskListItemView
 from alpine_htmx_practice.tasks.views import TasksCreateView
+from alpine_htmx_practice.tasks.views import TaskSearchView
 from alpine_htmx_practice.tasks.views import TasksListView
 from alpine_htmx_practice.tasks.views import TasksUpdateView
 from alpine_htmx_practice.tasks.views import delete_task
@@ -22,4 +23,5 @@ urlpatterns = [
     ),
     path("tasks/update/<int:pk>", TasksUpdateView.as_view(), name="update"),
     path("tasks/<int:pk>/delete", delete_task, name="delete"),
+    path("tasks/search", TaskSearchView.as_view(), name="search"),
 ]

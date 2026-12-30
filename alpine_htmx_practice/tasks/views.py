@@ -13,6 +13,7 @@ from django_filters.views import FilterView
 from alpine_htmx_practice.core.views import HtmxModalFormMixin
 from alpine_htmx_practice.projects.models import Project
 from alpine_htmx_practice.tasks.filtersets import TaskFilterSet
+from alpine_htmx_practice.tasks.filtersets import TaskTermSearchFilterSet
 from alpine_htmx_practice.tasks.forms import TaskForm
 from alpine_htmx_practice.tasks.models import Task
 
@@ -105,3 +106,10 @@ def delete_task(request: HttpRequest, **kwargs) -> HttpResponse:
     # htmx does not swap on 204 by default, so return an empty 200 to let
     # hx-swap="outerHTML" remove the element from the DOM.
     return HttpResponse(status=200)
+
+
+class TaskSearchView(FilterView):
+    model = Task
+    filterset_class = TaskTermSearchFilterSet
+    context_object_name = "tasks"
+    template_name = "partials/tasks/task_search_results.html"

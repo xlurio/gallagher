@@ -30,6 +30,7 @@ services:
       dockerfile: ./compose/production/postgres/Dockerfile
     image: alpine_htmx_practice_production_postgres
     container_name: alpine_htmx_practice_local_postgres
+    command: postgres -c shared_preload_libraries=pg_search,pg_cron,pg_stat_statements
     volumes:
       - alpine_htmx_practice_local_postgres_data:/var/lib/postgresql/18/docker
       - alpine_htmx_practice_local_postgres_data_backups:/backups

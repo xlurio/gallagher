@@ -4,6 +4,8 @@ from typing import Literal
 from django.db import models
 from django.db.models import enums
 from django.utils.translation import gettext_lazy as _
+from paradedb.indexes import ParadeDBIndex
+from paradedb.queryset import ParadeDBManager
 
 from alpine_htmx_practice.core.models import BaseModel
 
@@ -54,3 +56,13 @@ class Task(BaseModel):
         blank=True,
         default=None,
     )
+
+    objects = ParadeDBManager()
+
+    class Meta:
+        indexes = [
+            ParadeDBIndex(
+                fields={"id": {}, "title": {}, "description": {}},
+                name="task_search_idx",
+            ),
+        ]
