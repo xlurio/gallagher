@@ -25,7 +25,7 @@
             referrerpolicy="no-referrer" />
       <!-- Your stuff: Third-party CSS libraries go here -->
       <!-- This file stores project-specific CSS -->
-      <link href="{% static 'css/project.css' %}" rel="stylesheet" />
+      <link href="{% static 'css/base.css' %}" rel="stylesheet" />
     {% endblock css %}
     <!-- Le javascript
     ================================================== -->
@@ -89,6 +89,13 @@
              x-transition
              @mousedown.prevent="isSearching = true"
              class="position-relative w-100">
+          <ul id="searchResultsLoading" class="list-group hx-indicator">
+            <li class="list-group-item">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+            </li>
+          </ul>
           <ul id="searchResultsContainer" class="list-group">
           </ul>
         </div>
