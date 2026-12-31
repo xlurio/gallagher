@@ -6,6 +6,7 @@ from alpine_htmx_practice.tasks.views import TaskSearchView
 from alpine_htmx_practice.tasks.views import TasksListView
 from alpine_htmx_practice.tasks.views import TasksUpdateView
 from alpine_htmx_practice.tasks.views import delete_task
+from alpine_htmx_practice.tasks.views import update_task_status
 
 app_name = "tasks"
 
@@ -22,6 +23,7 @@ urlpatterns = [
         name="create",
     ),
     path("tasks/update/<int:pk>", TasksUpdateView.as_view(), name="update"),
+    path("tasks/<int:pk>/status", update_task_status, name="update-status"),
     path("tasks/<int:pk>/delete", delete_task, name="delete"),
     path("tasks/search", TaskSearchView.as_view(), name="search"),
 ]

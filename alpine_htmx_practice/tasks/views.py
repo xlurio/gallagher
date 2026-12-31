@@ -3,6 +3,8 @@ from typing import TYPE_CHECKING
 
 from django.http import HttpRequest
 from django.http import HttpResponse
+from django.http import HttpResponseBadRequest
+from django.http import QueryDict
 from django.shortcuts import get_object_or_404
 from django.shortcuts import render
 from django.urls import reverse
@@ -17,6 +19,7 @@ from alpine_htmx_practice.projects.models import Project
 from alpine_htmx_practice.tasks.filtersets import TaskFilterSet
 from alpine_htmx_practice.tasks.filtersets import TaskTermSearchFilterSet
 from alpine_htmx_practice.tasks.forms import TaskForm
+from alpine_htmx_practice.tasks.forms import TaskStatusForm
 from alpine_htmx_practice.tasks.models import Task
 from alpine_htmx_practice.tasks.models import TaskStatusEnum
 
@@ -35,6 +38,24 @@ def group_tasks_by_status(queryset: QuerySet[Task]) -> list[dict[str, object]]:
         {"value": value, "label": label, "tasks": tasks_by_status[value]}
         for value, label in TaskStatusEnum.choices
     ]
+
+
+def get_filtered_tasks(project_id: int, data: QueryDict) -> QuerySet[Task]:
+    """Return the project's tasks narrowed by the submitted task filter values."""
+    tasks = Task.objects.filter(project_id=project_id)
+    return TaskFilterSet(data, queryset=tasks).qs
+
+
+def render_kanban_board(request: HttpRequest, queryset: QuerySet[Task]) -> HttpResponse:
+    """Render the kanban columns and tell htmx to swap them into the board."""
+    response = render(
+        request,
+        "partials/tasks/task_kanban.html",
+        {"kanban_columns": group_tasks_by_status(queryset)},
+    )
+    response["HX-Retarget"] = "#tasksList"
+    response["HX-Reswap"] = "innerHTML"
+    return response
 
 
 class TasksListView(FilterView):
@@ -119,21 +140,12 @@ class TasksUpdateView(HtmxModalFormMixin, UpdateView):
 
         # Changing the status moves the task to another kanban column, so the
         # whole board is re-rendered instead of swapping the task in place in
-        # the column the modal was opened from.
-        board_response = render(
+        # the column the modal was opened from. The modal form includes the task
+        # filter form values, so the board keeps the filters the user applied.
+        return render_kanban_board(
             self.request,
-            "partials/tasks/task_kanban.html",
-            {"kanban_columns": group_tasks_by_status(self.get_filtered_tasks())},
+            get_filtered_tasks(self.object.project_id, self.request.POST),
         )
-        board_response["HX-Retarget"] = "#tasksList"
-        board_response["HX-Reswap"] = "innerHTML"
-        return board_response
-
-    def get_filtered_tasks(self) -> QuerySet[Task]:
-        tasks = Task.objects.filter(project_id=self.object.project_id)
-        # The modal form includes the task filter form values, so the board is
-        # rebuilt with the same filters the user had applied.
-        return TaskFilterSet(self.request.POST, queryset=tasks).qs
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -164,6 +176,22 @@ def delete_task(request: HttpRequest, **kwargs) -> HttpResponse:
     # htmx does not swap on 204 by default, so return an empty 200 to let
     # hx-swap="outerHTML" remove the element from the DOM.
     return HttpResponse(status=200)
+
+
+@require_http_methods(["POST"])
+def update_task_status(request: HttpRequest, **kwargs) -> HttpResponse:
+    task = get_object_or_404(Task, pk=kwargs["pk"])
+    form = TaskStatusForm(request.POST, instance=task)
+    if not form.is_valid():
+        return HttpResponseBadRequest("Invalid status")
+
+    form.save()
+    # Dragging a task to another column swaps the whole board so the task
+    # leaves its old column and appears in the new one.
+    return render_kanban_board(
+        request,
+        get_filtered_tasks(task.project_id, request.POST),
+    )
 
 
 class TaskSearchView(FilterView):

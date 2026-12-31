@@ -22,3 +22,7 @@
   height: auto;
   transition: opacity 200ms ease-in;
 }
+
+.task-column {
+  min-height: 8rem;
+}

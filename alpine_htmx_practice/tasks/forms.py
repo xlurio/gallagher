@@ -9,3 +9,9 @@ class TaskForm(forms.ModelForm):
         model = Task
         fields = ["title", "description", "status", "priority", "due_date"]
         widgets = {"due_date": HTML5DateInput()}
+
+
+class TaskStatusForm(forms.ModelForm):
+    class Meta:
+        model = Task
+        fields = ["status"]

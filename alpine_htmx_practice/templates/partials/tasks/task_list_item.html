@@ -1,8 +1,9 @@
 <div id="task{{ task.pk }}"
+     data-status-url="{% url 'tasks:update-status' pk=task.pk %}"
      hx-get="{% url 'tasks:update' pk=task.pk %}"
      hx-target="#taskFormContainer"
      role="button"
-     class="row">
+     class="row bg-white">
   <div class="row">
     <div class="col" scope="row">
       <h5>{{ task.title }}</h5>
