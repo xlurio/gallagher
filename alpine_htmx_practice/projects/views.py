@@ -10,6 +10,7 @@ from django.views.generic import ListView
 from django.views.generic import UpdateView
 
 from alpine_htmx_practice.core.views import HtmxModalFormMixin
+from alpine_htmx_practice.core.views import ViewLoggerMixin
 from alpine_htmx_practice.projects.models import Project
 
 if TYPE_CHECKING:
@@ -24,7 +25,7 @@ class ProjectsListView(ListView):
         return super().get_queryset().order_by("-created_at")
 
 
-class ProjectsCreateView(HtmxModalFormMixin, CreateView):
+class ProjectsCreateView(HtmxModalFormMixin, ViewLoggerMixin, CreateView):
     model = Project
     fields = ["name", "description"]
     template_name = "partials/projects/project_form.html"
@@ -42,6 +43,13 @@ class ProjectsCreateView(HtmxModalFormMixin, CreateView):
         )
 
         return context
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+
+        self._logger.info("Project created", extra={"project_id": form.instance.pk})
+
+        return response
 
     def get_success_url(self):
         return reverse("projects:list-item", kwargs={"pk": self.object.pk})

@@ -1,3 +1,5 @@
+import inspect
+import logging
 from collections import defaultdict
 from typing import TYPE_CHECKING
 
@@ -15,6 +17,7 @@ from django.views.generic import UpdateView
 from django_filters.views import FilterView
 
 from alpine_htmx_practice.core.views import HtmxModalFormMixin
+from alpine_htmx_practice.core.views import ViewLoggerMixin
 from alpine_htmx_practice.projects.models import Project
 from alpine_htmx_practice.tasks.filtersets import TaskFilterSet
 from alpine_htmx_practice.tasks.filtersets import TaskTermSearchFilterSet
@@ -97,7 +100,7 @@ class TasksListView(FilterView):
         return ["pages/tasks/list_tasks.html"]
 
 
-class TasksCreateView(HtmxModalFormMixin, CreateView):
+class TasksCreateView(HtmxModalFormMixin, ViewLoggerMixin, CreateView):
     model = Task
     form_class = TaskForm
     template_name = "partials/tasks/task_form.html"
@@ -105,7 +108,11 @@ class TasksCreateView(HtmxModalFormMixin, CreateView):
 
     def form_valid(self, form: ModelForm[Task]):
         form.instance.project = get_object_or_404(Project, pk=self.kwargs["project_id"])
-        return super().form_valid(form)
+        response = super().form_valid(form)
+
+        self._logger.info("Task created", extra={"task_id": form.instance.pk})
+
+        return response
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -127,17 +134,26 @@ class TasksCreateView(HtmxModalFormMixin, CreateView):
         return reverse("tasks:list-item", kwargs={"pk": self.object.pk})
 
 
-class TasksUpdateView(HtmxModalFormMixin, UpdateView):
+class TasksUpdateView(HtmxModalFormMixin, ViewLoggerMixin, UpdateView):
     model = Task
     form_class = TaskForm
     template_name = "partials/tasks/task_form.html"
     htmx_form_target = "#taskFormContainer"
 
     def form_valid(self, form: ModelForm[Task]):
+        previous_status = self.get_object().status
         response = super().form_valid(form)
         if "status" not in form.changed_data:
             return response
 
+        self._logger.info(
+            "Task status updated",
+            extra={
+                "task_id": form.instance.pk,
+                "previous_status": previous_status,
+                "new_status": form.instance.status,
+            },
+        )
         # Changing the status moves the task to another kanban column, so the
         # whole board is re-rendered instead of swapping the task in place in
         # the column the modal was opened from. The modal form includes the task
@@ -173,6 +189,11 @@ class TaskListItemView(DetailView):
 @require_http_methods(["DELETE"])
 def delete_task(request: HttpRequest, **kwargs) -> HttpResponse:
     get_object_or_404(Task, pk=kwargs["pk"]).delete()
+
+    logging.getLogger(inspect.currentframe().f_code.co_name).info(
+        "Task deleted",
+        extra={"task_id": kwargs["pk"]},
+    )
     # htmx does not swap on 204 by default, so return an empty 200 to let
     # hx-swap="outerHTML" remove the element from the DOM.
     return HttpResponse(status=200)
@@ -181,11 +202,23 @@ def delete_task(request: HttpRequest, **kwargs) -> HttpResponse:
 @require_http_methods(["POST"])
 def update_task_status(request: HttpRequest, **kwargs) -> HttpResponse:
     task = get_object_or_404(Task, pk=kwargs["pk"])
+    previous_status = task.status
+
     form = TaskStatusForm(request.POST, instance=task)
     if not form.is_valid():
         return HttpResponseBadRequest("Invalid status")
 
     form.save()
+
+    logging.getLogger(inspect.currentframe().f_code.co_name).info(
+        "Task status updated",
+        extra={
+            "task_id": form.instance.pk,
+            "previous_status": previous_status,
+            "new_status": form.instance.status,
+        },
+    )
+
     # Dragging a task to another column swaps the whole board so the task
     # leaves its old column and appears in the new one.
     return render_kanban_board(

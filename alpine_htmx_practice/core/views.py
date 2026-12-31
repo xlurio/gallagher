@@ -1,3 +1,4 @@
+import logging
 from typing import TYPE_CHECKING
 
 from django.views.generic.edit import FormMixin
@@ -25,3 +26,9 @@ class HtmxModalFormMixin(FormMixin):
         response["HX-Retarget"] = self.htmx_form_target
         response["HX-Reswap"] = "innerHTML"
         return response
+
+
+class ViewLoggerMixin:
+    @property
+    def _logger(self) -> logging.Logger:
+        return logging.getLogger(self.__class__.__name__)
