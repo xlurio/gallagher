@@ -28,15 +28,7 @@
                 aria-controls="filterOffcanvas">Filter</button>
       </div>
     </div>
-    <div class="row">
-      {% for status_value, status_label in status_list %}
-        <div class="col">
-          <h4>{{ status_label|capfirst }}</h4>
-          <div hx-get="{% url 'tasks:list' project_id=project.id %}?status={{ status_value }}"
-               hx-trigger="load"></div>
-        </div>
-      {% endfor %}
-    </div>
+    <div id="tasksList" class="row">{% include "partials/tasks/task_kanban.html" %}</div>
     {% if open_task %}
       {# Fetches the requested task's form into the modal; list_tasks.js shows it. #}
       <button type="button"

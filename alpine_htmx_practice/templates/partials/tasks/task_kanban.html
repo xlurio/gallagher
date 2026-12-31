@@ -1,0 +1,10 @@
+{% for column in kanban_columns %}
+  <div class="col">
+    <h4>{{ column.label|capfirst }}</h4>
+    <div id="taskColumn{{ column.value }}">
+      {% for task in column.tasks %}
+        {% include "partials/tasks/task_list_item.html" with task=task %}
+      {% endfor %}
+    </div>
+  </div>
+{% endfor %}

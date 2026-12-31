@@ -1,3 +1,4 @@
+from collections import defaultdict
 from typing import TYPE_CHECKING
 
 from django.http import HttpRequest
@@ -43,8 +44,20 @@ class TasksListView(FilterView):
         context["project"] = get_object_or_404(Project, pk=self.kwargs["project_id"])
         context["open_task"] = self.get_open_task()
         context["status_list"] = TaskStatusEnum.choices
+        context["kanban_columns"] = self.get_kanban_columns()
 
         return context
+
+    def get_kanban_columns(self) -> list[dict[str, object]]:
+        """Split the filtered tasks into one group per kanban status column."""
+        tasks_by_status: defaultdict[str, list[Task]] = defaultdict(list)
+        for task in self.object_list:
+            tasks_by_status[task.status].append(task)
+
+        return [
+            {"value": value, "label": label, "tasks": tasks_by_status[value]}
+            for value, label in TaskStatusEnum.choices
+        ]
 
     def get_open_task(self) -> Task | None:
         """Return the task requested via ``?task=<pk>``, if any.
@@ -63,7 +76,12 @@ class TasksListView(FilterView):
 
     def get_template_names(self):
         if self.request.headers.get("hx-request") == "true":
-            return ["partials/tasks/task_partial_list.html"]
+            # A request with a `status` parameter fills a single kanban column;
+            # any other htmx request (e.g. the task filter form) swaps the whole
+            # board so every column is re-rendered with the filtered tasks.
+            if self.request.GET.get("status"):
+                return ["partials/tasks/task_partial_list.html"]
+            return ["partials/tasks/task_kanban.html"]
 
         return ["pages/tasks/list_tasks.html"]
 
