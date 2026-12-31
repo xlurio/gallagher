@@ -1,327 +1,289 @@
-I'll give you a full-stack technical interview challenge designed to evaluate how well you work with Django, HTMX, and Alpine.js together.
+# alpine-htmx-practice
 
-The challenge is intentionally similar to something you might receive in a real-world technical interview. It evaluates architecture, backend development, frontend interactions, and code quality—not just whether you can make something work.
+**alpine-htmx-practice** is a lightweight project management app. You keep your work in
+**projects**, and every project opens a **kanban board** where its **tasks** move from
+*to do* to *in progress* to *done*.
 
-Technical Challenge: Build a Mini Project Management System
+Everything happens on the page you are on: creating, editing, deleting, filtering and
+searching update the screen immediately, without reloading or losing your place.
 
-Difficulty: Intermediate → Advanced
-Suggested time: 4–6 hours
-Stack:
+![A project's kanban board](docs/screenshots/kanban-board.png)
 
-- Backend: Django
-- Frontend interactions: HTMX
-- Frontend state management: Alpine.js
-- Database: PostgreSQL or SQLite
-- Styling: Your choice (Tailwind CSS, Bootstrap, or plain CSS)
+## Contents
 
-1. The Problem
+- [Getting started](#getting-started)
+- [Projects](#projects)
+- [The kanban board](#the-kanban-board)
+- [Working with tasks](#working-with-tasks)
+- [Moving a task to another status](#moving-a-task-to-another-status)
+- [Filtering the board](#filtering-the-board)
+- [Searching your tasks](#searching-your-tasks)
+- [Task fields at a glance](#task-fields-at-a-glance)
+- [Good to know](#good-to-know)
 
-Build a lightweight project management application where users can manage projects and their associated tasks.
+## Getting started
 
-The application should feel interactive and responsive without relying on a JavaScript framework like React or Vue.
+### Create an account
 
-Your goal is to demonstrate that you understand how Django, HTMX, and Alpine.js complement each other.
+Open the app and choose **Sign up** in the top-right corner.
 
-2. Functional Requirements
+![Sign up page](docs/screenshots/sign-up.png)
 
-Feature 1: Project Management
+Pick a username and a password, then type the password again to confirm it. The password
+rules are listed under the password field: at least 8 characters, not entirely numeric,
+not too similar to your username and not one of the most common passwords.
 
-Users should be able to:
+After you sign up you are signed in automatically and taken to your (currently empty)
+projects page.
 
-- Create projects.
-- View a list of projects.
-- Edit project details.
-- Delete projects.
-- See the number of tasks associated with each project.
+### Sign in
 
-A project should contain:
+If you already have an account, use **Sign in**.
 
-Field | Type
-id | Integer
-name | String
-description | Text
-created_at | DateTime
+![Sign in page](docs/screenshots/sign-in.png)
 
-HTMX requirements:
+Enter your username and password and select **Sign in**. If you forgot your password,
+**Forgot your password?** walks you through resetting it.
 
-- Creating a project should update the project list without reloading the page.
-- Editing a project should happen inside a modal.
-- Deleting a project should remove its card dynamically.
+### Sign out
 
-Alpine.js requirements:
+**Sign out** sits in the top-right corner of every page, next to your username.
 
-- Control modal visibility.
-- Handle modal interactions.
-- Close the modal when clicking outside it or pressing Escape.
+## Projects
 
-Feature 2: Task Management
+The **Projects** page is the starting point. It lists the projects that belong to you,
+newest first.
 
-Each project can have multiple tasks.
+![The projects page](docs/screenshots/projects-list.png)
 
-A task should contain:
+Each card shows:
 
-Field | Type
-id | Integer
-project | ForeignKey
-title | String
-description | Text
-status | Choice
-priority | Choice
-due_date | Date
-created_at | DateTime
+- the **project name** — select it to open the project's kanban board,
+- the **description** you wrote for the project,
+- a **task counter** — the little badge with the list icon shows how many tasks the
+  project contains,
+- the **date** the project was created,
+- **Edit** and **Delete** actions.
 
-Task statuses:
+### Creating a project
 
-- TODO
-- IN_PROGRESS
-- DONE
+Select **Create project** in the top-right corner of the projects page. A form opens in a
+dialog asking for a **Name** and a **Description**.
 
-Task priorities:
+![Creating a project](docs/screenshots/project-form-modal.png)
 
-- LOW
-- MEDIUM
-- HIGH
+Select **Create** and the new card appears at the top of your project list straight away.
+If you change your mind, select **Close** (or the ✕ in the dialog's corner) and nothing is
+saved.
 
-Users should be able to:
+### Editing a project
 
-- Create tasks.
-- Edit tasks.
-- Delete tasks.
-- Change task status.
-- Filter tasks by status.
-- Filter tasks by priority.
+Select **Edit** on a project card. The same dialog opens, already filled in with the
+project's current name and description.
 
-HTMX requirements:
+![Editing a project](docs/screenshots/project-edit-modal.png)
 
-- Creating a task updates the task list dynamically.
-- Changing task status updates only the affected task.
-- Filtering tasks should happen without a full-page reload.
-- Deleting a task removes it from the interface.
+Select **Update** and the card is refreshed in place — the rest of the page stays exactly
+where it was.
 
-Alpine.js requirements:
+### Deleting a project
 
-- Implement dropdown interactions.
-- Handle client-side UI state.
-- Display confirmation dialogs before destructive actions.
+Select **Delete** on a project card. A confirmation dialog appears:
 
-Feature 3: Search and Filtering
+> Delete this project and all of its tasks?
 
-Implement a search bar that allows users to search tasks by title.
+Confirm and the project disappears from the list. **Deleting a project also deletes every
+task inside it**, so make sure you no longer need its tasks before confirming. Cancelling
+the dialog leaves everything untouched.
 
-Requirements:
+### When you have no projects yet
 
-- Search as the user types.
-- Debounce requests by approximately 300–500 milliseconds.
-- Combine search with status filtering.
-- Display a loading indicator while waiting for results.
-- Display an appropriate empty state when no tasks match.
+A new account (or one whose projects have all been deleted) shows a friendly empty state
+instead of an empty page:
 
-Hint: HTMX has built-in support for request triggering, delays, indicators, and swapping HTML fragments.
+![Empty project list](docs/screenshots/projects-empty-state.png)
 
-For example:
+Select **Create project** to add your first one.
 
-HTMLWrap linesCopy code
+### On a phone or a narrow window
 
-<input
-    type="search"
-    name="q"
-    hx-get="/tasks/search/"
-    hx-trigger="keyup changed delay:400ms"
-    hx-target="#task-list"
-    hx-indicator="#loading"
-/>
+Cards stack into a single column and **Create project** becomes a full-width button:
 
+![Projects page on a phone](docs/screenshots/projects-list-mobile.png)
 
-3. Technical Requirements
+## The kanban board
 
-These requirements are particularly important during the evaluation.
+Select a project name on the projects page to open its board.
 
-Django
+The board always shows three columns, in this order:
 
-Your implementation should demonstrate:
+| Column | Tasks it holds |
+| --- | --- |
+| **To do** | Work that has not started yet. New tasks land here by default. |
+| **In progress** | Work you are actively doing. |
+| **Done** | Finished work. |
 
-- Proper Django models and relationships.
-- Class-based or function-based views (your choice).
-- Form validation.
-- Proper HTTP methods.
-- Django messages where appropriate.
-- CSRF protection.
-- Pagination.
-- Query optimization (select_related, prefetch_related).
-- Separation of business logic from presentation logic.
+Each column header shows its name and a badge with the number of tasks it contains. A
+column with nothing in it shows a **Drop tasks here** placeholder, which is also where you
+can drag a task if you want to empty a column.
 
-HTMX
+The board's header carries the project name and description, plus two actions:
 
-I expect you to demonstrate:
+- **Filter** — open the filter panel (see [Filtering the board](#filtering-the-board)),
+- **Create task** — add a new task to this project.
 
-- hx-get
-- hx-post
-- hx-delete
-- hx-patch or hx-put
-- hx-target
-- hx-swap
-- hx-trigger
-- hx-indicator
-- hx-confirm
+The **Projects** link in the top bar — and the breadcrumb at the top of a board — takes
+you back to the project list.
 
-You don't need to use every attribute, but you should demonstrate a solid understanding of how HTMX works.
+## Working with tasks
 
-Alpine.js
+### What a task card shows
 
-I expect you to demonstrate:
+Each card on the board displays:
 
-- x-data
-- x-show
-- x-model
-- x-on
-- x-bind
-- x-transition
-- Alpine.store() (optional)
+- the **title**,
+- a short preview of the **description** (if you wrote one),
+- a colour-coded **priority** badge — grey for *Low*, amber for *Medium*, red for *High*,
+- a **status** badge — *To do*, *In progress* or *Done*,
+- the **due date**, if you set one,
+- a **delete** button (the bin icon) in the top-right corner.
 
-Important: Don't use Alpine.js to implement functionality that HTMX should handle.
+### Creating a task
 
-I want to see that you understand the distinction:
+Select **Create task** on the board. A dialog asks for the task details.
 
-- Django: Business logic, persistence, validation, and server-side rendering.
-- HTMX: Server communication and dynamic HTML updates.
-- Alpine.js: Local UI state and client-side interactions.
+![Creating a task](docs/screenshots/task-form-modal.png)
 
-4. Bonus Challenges
+1. **Title** — required.
+2. **Description** — optional, a few sentences about what "done" looks like.
+3. **Status** — *To do*, *In progress* or *Done*; defaults to *To do*.
+4. **Priority** — required; pick *low*, *medium* or *high*.
+5. **Due date** — optional; use the date picker or type it.
+6. Select **Create**.
 
-These are optional but will help distinguish an intermediate developer from a senior developer.
+The task appears immediately in the column that matches the status you picked, and that
+column's counter goes up by one. If a filter is active on the board, the board stays
+filtered after the task is created.
 
-Bonus A: Optimistic UI
+### Editing a task
 
-When changing a task's status, update the interface immediately and handle potential server errors gracefully.
+Select anywhere on a task card (but not its delete button). The card's details open in
+the same dialog, already filled in.
 
-Bonus B: Drag and Drop
+![Editing a task](docs/screenshots/task-edit-modal.png)
 
-Allow users to drag tasks between TODO, IN_PROGRESS, and DONE columns.
+Change anything you like and select **Update**:
 
-You can use a lightweight drag-and-drop library, but HTMX should handle persistence.
+- if the **status** is unchanged, the card is updated in place;
+- if you changed the **status**, the card moves to the new column and both column counters
+  are updated.
 
-Bonus C: Activity Log
+### Fixing a validation message
 
-Track important events:
+If a required field is empty when you submit, the dialog stays open and the problem is
+shown next to the field:
 
-- Project created.
-- Task created.
-- Task status changed.
-- Task deleted.
+![A required field left empty](docs/screenshots/task-form-validation.png)
 
-Display an activity timeline on the project detail page.
+Correct the field and submit again — nothing you already typed is lost.
 
-Bonus D: Permissions
+### Deleting a task
 
-Implement user authentication and ensure users can only access their own projects and tasks.
+Select the bin icon on a task card. You are asked to confirm:
 
-Bonus E: Testing
+> Delete this task?
 
-Write tests covering:
+Confirming removes the card and updates the column counter. Cancelling leaves the task
+alone. Selecting the bin does not open the task's edit dialog.
 
-- Model relationships.
-- Form validation.
-- View permissions.
-- HTMX responses.
-- Task filtering.
-- Task status changes.
+## Moving a task to another status
 
-5. Evaluation Criteria
+Drag a card by its body and drop it into another column. The card moves with the pointer,
+and when you drop it:
 
-I'll evaluate your implementation using the following scorecard.
+- the task's **status** is saved as the status of the column you dropped it in,
+- the **counters** of both the old and the new column are updated,
+- the change is permanent — reloading the page keeps the task where you put it.
 
-Category | Points
-Django architecture and models | 15
-Django views and business logic | 15
-HTMX implementation | 20
-Alpine.js implementation | 15
-Frontend UX and responsiveness | 10
-Code quality and maintainability | 10
-Validation and error handling | 5
-Testing | 10
-Total | 100
+You cannot start a drag from a card's delete button, so it is hard to move a card by
+accident.
 
-How I'll interpret your score
+If the change cannot be saved (for example because you lost your connection), the board
+refreshes itself and the card returns to the column it was really in, so what you see
+always matches what is stored.
 
-Score | Assessment
-0–49 | Junior
-50–69 | Junior+/Mid-level
-70–84 | Mid-level
-85–94 | Strong Mid-level / Senior
-95–100 | Senior-level
+You can achieve the same thing without dragging: open the task and change its **Status**
+field.
 
-These are approximate interview benchmarks, not universal industry standards.
+## Filtering the board
 
-6. Interview Rules
+Long boards are easier to read when you narrow them down. Select **Filter** to open the
+filter panel on the right-hand side of the screen.
 
-I'd like to make this a realistic technical interview.
+![The filter panel](docs/screenshots/task-filter-offcanvas.png)
 
-1. You can use Django documentation.
-2. You can use HTMX and Alpine.js documentation.
-3. You can use Google or Stack Overflow.
-4. You can use AI tools, but you should understand every line of code.
-5. Don't sacrifice architecture for speed.
-6. Don't use React, Vue, or another frontend framework.
+- **Status is in** — type one or more status values separated by commas:
+  `TODO`, `IN_PROGRESS`, `DONE`. For example `TODO,DONE` shows only tasks that are to do
+  or done. Leave it empty to include every status.
+- **Priority** — select one or more of **low**, **medium**, **high** (hold Ctrl, or ⌘ on
+  a Mac, to pick more than one). Leave them all unselected to include every priority.
+- **Apply** — narrow the board to the matching tasks.
+- **Clear** — empty the fields and show the whole board again.
 
-Most importantly: I won't evaluate you based only on whether the application works. I'll evaluate the decisions you make along the way.
+After you apply a filter, the board is rebuilt from the matching tasks, so each column's
+counter reflects only what is shown and columns with no matches show the **Drop tasks
+here** placeholder:
 
-7. How We'll Conduct the Interview
+![The board filtered to high priority tasks](docs/screenshots/kanban-filtered.png)
 
-Here's how I suggest we work:
+While a filter is active:
 
-Phase 1 — Architecture
+- creating, editing, moving or deleting a task keeps the same filter applied;
+- the filter is part of the page address, so reloading the page — or bookmarking or
+  sharing the address — brings the same filtered board back.
 
-Before writing code, send me:
+## Searching your tasks
 
-- Your proposed Django models.
-- Your application structure.
-- Your URL structure.
-- How you'll divide responsibilities between Django, HTMX, and Alpine.js.
+The search box in the top bar finds tasks by their **title and description**.
 
-I'll review your architecture as a technical interviewer.
+![Search results](docs/screenshots/task-search.png)
 
-Phase 2 — Implementation
+- Start typing and results appear below the box — you don't need to press Enter.
+- The list is a snapshot of all *your* tasks, from every project, not just the board you
+  are looking at.
+- Each result shows the task's title, its status and a preview of its description.
+- Results are ordered by relevance, and the search is forgiving about small typos.
+- A spinner appears in the results box while the search is running.
+- Select a result and the app opens that task's project board **with the task's dialog
+  already open**, ready to edit.
+- Press **Esc** (or click elsewhere) to close the results.
 
-Build the application and share your code with me.
+If nothing matches, the list says **No tasks match your search.**
 
-I'll review:
+## Task fields at a glance
 
-- Django implementation.
-- HTMX interactions.
-- Alpine.js usage.
-- Potential bugs.
-- Architectural decisions.
+| Field | Required | Notes |
+| --- | --- | --- |
+| **Title** | Yes | Shown on the card and used by the search |
+| **Description** | No | A short preview is shown on the card, up to about 90 characters |
+| **Status** | Yes | *To do*, *In progress*, *Done* — this is the column the task sits in |
+| **Priority** | Yes | *low* (grey), *medium* (amber), *high* (red); there is no default, so choose one |
+| **Due date** | No | Shown on the card as a month and day, e.g. `Jan 7` |
+| **Created** | Automatic | Recorded when the task is created |
 
-Phase 3 — Technical Interview
+## Good to know
 
-I'll ask you questions based on your implementation, including scenarios such as:
-
-- Why did you use HTMX instead of Fetch API?
-- When would you use Alpine.js instead of HTMX?
-- How would you prevent race conditions during simultaneous requests?
-- How would you handle validation errors in an HTMX form?
-- How would you avoid N+1 database queries?
-- How would you scale this application?
-
-Phase 4 — Final Assessment
-
-You'll receive:
-
-- A score out of 100.
-- Your technical strengths.
-- Your weaknesses.
-- Code improvement recommendations.
-- Your estimated engineering level.
-- What you should study to reach the next level.
-
-🚀 Let's start the interview.
-
-Your first task: Design the architecture.
-
-Don't write any code yet.
-
-Explain how you would structure this application, including the Django models, views, URLs, templates, and the responsibilities of HTMX and Alpine.js.
-
-I'll act as your interviewer, challenge your decisions, and give you feedback.
-
-One rule: I'll be rigorous. I won't automatically agree with your architectural decisions. I'll ask you to justify them just as a real senior engineer would.
+- **Your work is private.** Projects and tasks are only visible to the account that
+  created them; other people's projects and tasks are not reachable from your session.
+- **Deleting a project deletes its tasks.** There is no undo — confirm the dialog only
+  when you mean it.
+- **Deleting a task only affects that task.** The project and its other tasks stay.
+- **The status of a task and the column it is in are the same thing.** Moving a card,
+  editing a task's status and dragging it to another column are three ways of doing the
+  same change.
+- **A filter can hide a task you just created or edited.** If it does not match the
+  active filter, clear the filter to see it again.
+- **If your session ends**, the app takes you to the sign-in page instead of failing
+  silently; sign in and carry on.
+- **The layout adapts to small screens.** On a phone the board columns stack vertically
+  and the project cards become one column.
