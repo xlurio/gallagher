@@ -1,14 +1,14 @@
 volumes:
-  alpine_htmx_practice_local_postgres_data: {}
-  alpine_htmx_practice_local_postgres_data_backups: {}
+  local_postgres_data: {}
+  local_postgres_data_backups: {}
 
 services:
   django:
     build:
       context: .
       dockerfile: ./compose/local/django/Dockerfile
-    image: alpine_htmx_practice_local_django
-    container_name: alpine_htmx_practice_local_django
+    image: gallagher_local_django
+    container_name: gallagher_local_django
     depends_on:
       - postgres
     volumes:
@@ -28,12 +28,12 @@ services:
     build:
       context: .
       dockerfile: ./compose/production/postgres/Dockerfile
-    image: alpine_htmx_practice_production_postgres
-    container_name: alpine_htmx_practice_local_postgres
+    image: gallagher_production_postgres
+    container_name: gallagher_local_postgres
     command: postgres -c shared_preload_libraries=pg_search,pg_cron,pg_stat_statements
     volumes:
-      - alpine_htmx_practice_local_postgres_data:/var/lib/postgresql/18/docker
-      - alpine_htmx_practice_local_postgres_data_backups:/backups
+      - local_postgres_data:/var/lib/postgresql/18/docker
+      - local_postgres_data_backups:/backups
     env_file:
       - path: ./.envs/.local/.postgres
         required: false

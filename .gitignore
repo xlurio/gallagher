@@ -268,7 +268,7 @@ tags
 dump.rdb
 
 ### Project template
-alpine_htmx_practice/media/
+gallagher/media/
 
 .pytest_cache/
 .ipython/

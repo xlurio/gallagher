@@ -8,7 +8,7 @@ import pytest
 from django.test import Client
 from django.urls import reverse
 
-from alpine_htmx_practice.projects.models import Project
+from gallagher.projects.models import Project
 
 ENDPOINTS = [
     ("get", "projects:list", None, None),

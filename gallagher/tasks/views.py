@@ -16,17 +16,17 @@ from django.views.generic import DetailView
 from django.views.generic import UpdateView
 from django_filters.views import FilterView
 
-from alpine_htmx_practice.core.views import HtmxLoginRequiredMixin
-from alpine_htmx_practice.core.views import HtmxModalFormMixin
-from alpine_htmx_practice.core.views import ViewLoggerMixin
-from alpine_htmx_practice.core.views import htmx_login_required
-from alpine_htmx_practice.projects.models import Project
-from alpine_htmx_practice.tasks.filtersets import TaskFilterSet
-from alpine_htmx_practice.tasks.filtersets import TaskTermSearchFilterSet
-from alpine_htmx_practice.tasks.forms import TaskForm
-from alpine_htmx_practice.tasks.forms import TaskStatusForm
-from alpine_htmx_practice.tasks.models import Task
-from alpine_htmx_practice.tasks.models import TaskStatusEnum
+from gallagher.core.views import HtmxLoginRequiredMixin
+from gallagher.core.views import HtmxModalFormMixin
+from gallagher.core.views import ViewLoggerMixin
+from gallagher.core.views import htmx_login_required
+from gallagher.projects.models import Project
+from gallagher.tasks.filtersets import TaskFilterSet
+from gallagher.tasks.filtersets import TaskTermSearchFilterSet
+from gallagher.tasks.forms import TaskForm
+from gallagher.tasks.forms import TaskStatusForm
+from gallagher.tasks.models import Task
+from gallagher.tasks.models import TaskStatusEnum
 
 if TYPE_CHECKING:
     from django.contrib.auth.models import User

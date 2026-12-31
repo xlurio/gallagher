@@ -1,6 +1,6 @@
 from django import forms
 
-from alpine_htmx_practice.projects.models import Project
+from gallagher.projects.models import Project
 
 
 class ProjectForm(forms.ModelForm):

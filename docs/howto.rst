@@ -4,7 +4,7 @@ How To - Project Documentation
 Get Started
 ----------------------------------------------------------------------
 
-Documentation can be written as rst files in `alpine_htmx_practice/docs`.
+Documentation can be written as rst files in `gallagher/docs`.
 
 
 To build and serve docs, use the commands::

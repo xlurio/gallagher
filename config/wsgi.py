@@ -1,5 +1,5 @@
 """
-WSGI config for alpine-htmx-practice project.
+WSGI config for gallagher project.
 
 This module contains the WSGI application used by Django's development server
 and any production WSGI deployments. It should expose a module-level variable
@@ -21,9 +21,9 @@ from pathlib import Path
 from django.core.wsgi import get_wsgi_application
 
 # This allows easy placement of apps within the interior
-# alpine_htmx_practice directory.
+# gallagher directory.
 BASE_DIR = Path(__file__).resolve(strict=True).parent.parent
-sys.path.append(str(BASE_DIR / "alpine_htmx_practice"))
+sys.path.append(str(BASE_DIR / "gallagher"))
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.production")
 
 # This application object is used by any WSGI server configured to use this

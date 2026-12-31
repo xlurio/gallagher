@@ -64,8 +64,8 @@ RUN chmod +x /start
 # Copy the application from the builder
 COPY --from=python-build-stage --chown=django:django ${APP_HOME} ${APP_HOME}
 # explicitly create the media folder and make django its owner (nginx serves it, django writes uploads)
-RUN mkdir -p ${APP_HOME}/alpine_htmx_practice/media \
-  && chown django:django ${APP_HOME}/alpine_htmx_practice/media
+RUN mkdir -p ${APP_HOME}/gallagher/media \
+  && chown django:django ${APP_HOME}/gallagher/media
 
 # make django owner of the WORKDIR directory as well.
 RUN chown django:django ${APP_HOME}

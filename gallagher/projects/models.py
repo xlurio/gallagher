@@ -4,7 +4,7 @@ from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from alpine_htmx_practice.core.models import BaseModel
+from gallagher.core.models import BaseModel
 
 if TYPE_CHECKING:
     from django.contrib.auth.models import User

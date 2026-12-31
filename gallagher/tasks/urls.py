@@ -1,12 +1,12 @@
 from django.urls import path
 
-from alpine_htmx_practice.tasks.views import TaskListItemView
-from alpine_htmx_practice.tasks.views import TasksCreateView
-from alpine_htmx_practice.tasks.views import TaskSearchView
-from alpine_htmx_practice.tasks.views import TasksListView
-from alpine_htmx_practice.tasks.views import TasksUpdateView
-from alpine_htmx_practice.tasks.views import delete_task
-from alpine_htmx_practice.tasks.views import update_task_status
+from gallagher.tasks.views import TaskListItemView
+from gallagher.tasks.views import TasksCreateView
+from gallagher.tasks.views import TaskSearchView
+from gallagher.tasks.views import TasksListView
+from gallagher.tasks.views import TasksUpdateView
+from gallagher.tasks.views import delete_task
+from gallagher.tasks.views import update_task_status
 
 app_name = "tasks"
 

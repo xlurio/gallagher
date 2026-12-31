@@ -4,9 +4,9 @@ from http import HTTPStatus
 
 from django.urls import reverse
 
-from alpine_htmx_practice.tasks.models import Task
-from alpine_htmx_practice.tasks.models import TaskPriorityEnum
-from alpine_htmx_practice.tasks.models import TaskStatusEnum
+from gallagher.tasks.models import Task
+from gallagher.tasks.models import TaskPriorityEnum
+from gallagher.tasks.models import TaskStatusEnum
 
 
 def test_create_task_form_returns_modal_partial(auth_client, project):

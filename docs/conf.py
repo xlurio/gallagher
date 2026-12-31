@@ -28,7 +28,7 @@ django.setup()
 
 # -- Project information -----------------------------------------------------
 
-project = "alpine-htmx-practice"
+project = "gallagher"
 copyright = """2026, Lucas Calegario"""  # noqa: A001
 author = "Lucas Calegario"
 

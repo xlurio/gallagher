@@ -9,8 +9,8 @@ from paradedb.search import Fuzzy
 from paradedb.search import MatchAny
 from paradedb.search import ParadeDB
 
-from alpine_htmx_practice.tasks.models import Task
-from alpine_htmx_practice.tasks.models import TaskPriorityEnum
+from gallagher.tasks.models import Task
+from gallagher.tasks.models import TaskPriorityEnum
 
 if TYPE_CHECKING:
     from django.db.models import QuerySet

@@ -10,12 +10,12 @@ from django.views.generic import DetailView
 from django.views.generic import ListView
 from django.views.generic import UpdateView
 
-from alpine_htmx_practice.core.views import HtmxLoginRequiredMixin
-from alpine_htmx_practice.core.views import HtmxModalFormMixin
-from alpine_htmx_practice.core.views import ViewLoggerMixin
-from alpine_htmx_practice.core.views import htmx_login_required
-from alpine_htmx_practice.projects.forms import ProjectForm
-from alpine_htmx_practice.projects.models import Project
+from gallagher.core.views import HtmxLoginRequiredMixin
+from gallagher.core.views import HtmxModalFormMixin
+from gallagher.core.views import ViewLoggerMixin
+from gallagher.core.views import htmx_login_required
+from gallagher.projects.forms import ProjectForm
+from gallagher.projects.models import Project
 
 if TYPE_CHECKING:
     from django.http import HttpRequest

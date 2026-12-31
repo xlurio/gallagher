@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import pytest
 
-from alpine_htmx_practice.projects.forms import ProjectForm
-from alpine_htmx_practice.tasks.forms import TaskForm
-from alpine_htmx_practice.tasks.forms import TaskStatusForm
-from alpine_htmx_practice.tasks.models import Task
-from alpine_htmx_practice.tasks.models import TaskPriorityEnum
-from alpine_htmx_practice.tasks.models import TaskStatusEnum
+from gallagher.projects.forms import ProjectForm
+from gallagher.tasks.forms import TaskForm
+from gallagher.tasks.forms import TaskStatusForm
+from gallagher.tasks.models import Task
+from gallagher.tasks.models import TaskPriorityEnum
+from gallagher.tasks.models import TaskStatusEnum
 
 
 def test_project_form_valid():

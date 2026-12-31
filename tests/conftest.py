@@ -4,10 +4,10 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.test import Client
 
-from alpine_htmx_practice.projects.models import Project
-from alpine_htmx_practice.tasks.models import Task
-from alpine_htmx_practice.tasks.models import TaskPriorityEnum
-from alpine_htmx_practice.tasks.models import TaskStatusEnum
+from gallagher.projects.models import Project
+from gallagher.tasks.models import Task
+from gallagher.tasks.models import TaskPriorityEnum
+from gallagher.tasks.models import TaskStatusEnum
 
 User = get_user_model()
 

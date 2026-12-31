@@ -1,7 +1,7 @@
 services:
   docs:
-    image: alpine_htmx_practice_local_docs
-    container_name: alpine_htmx_practice_local_docs
+    image: gallagher_local_docs
+    container_name: gallagher_local_docs
     build:
       context: .
       dockerfile: ./compose/local/docs/Dockerfile
@@ -11,7 +11,7 @@ services:
     volumes:
       - ./docs:/docs:z
       - ./config:/app/config:z
-      - ./alpine_htmx_practice:/app/alpine_htmx_practice:z
+      - ./gallagher:/app/gallagher:z
     ports:
       - '9000:9000'
     command: /start-docs

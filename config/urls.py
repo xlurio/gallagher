@@ -5,10 +5,10 @@ from django.urls import path
 from django.views import defaults as default_views
 
 urlpatterns = [
-    path("", include("alpine_htmx_practice.projects.urls")),
-    path("", include("alpine_htmx_practice.tasks.urls")),
+    path("", include("gallagher.projects.urls")),
+    path("", include("gallagher.tasks.urls")),
     path("accounts/", include("django.contrib.auth.urls")),
-    path("accounts/", include("alpine_htmx_practice.core.urls")),
+    path("accounts/", include("gallagher.core.urls")),
     *static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT),
 ]
 

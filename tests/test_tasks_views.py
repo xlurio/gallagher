@@ -5,11 +5,11 @@ from http import HTTPStatus
 from django.http import QueryDict
 from django.urls import reverse
 
-from alpine_htmx_practice.tasks.models import Task
-from alpine_htmx_practice.tasks.models import TaskPriorityEnum
-from alpine_htmx_practice.tasks.models import TaskStatusEnum
-from alpine_htmx_practice.tasks.views import get_filtered_tasks
-from alpine_htmx_practice.tasks.views import group_tasks_by_status
+from gallagher.tasks.models import Task
+from gallagher.tasks.models import TaskPriorityEnum
+from gallagher.tasks.models import TaskStatusEnum
+from gallagher.tasks.views import get_filtered_tasks
+from gallagher.tasks.views import group_tasks_by_status
 
 
 def test_tasks_list_page_renders_kanban(auth_client, project, task):

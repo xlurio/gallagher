@@ -4,7 +4,7 @@ from http import HTTPStatus
 
 from django.urls import reverse
 
-from alpine_htmx_practice.tasks.models import TaskStatusEnum
+from gallagher.tasks.models import TaskStatusEnum
 
 
 def test_update_task_status_view_returns_kanban_and_moves_task(auth_client, task):

@@ -20,9 +20,9 @@ def main():
         ) from exc
 
     # This allows easy placement of apps within the interior
-    # alpine_htmx_practice directory.
+    # gallagher directory.
     current_path = Path(__file__).parent.resolve()
-    sys.path.append(str(current_path / "alpine_htmx_practice"))
+    sys.path.append(str(current_path / "gallagher"))
 
     execute_from_command_line(sys.argv)
 

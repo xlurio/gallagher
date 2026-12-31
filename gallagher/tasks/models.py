@@ -7,12 +7,12 @@ from django.utils.translation import gettext_lazy as _
 from paradedb.indexes import ParadeDBIndex
 from paradedb.queryset import ParadeDBManager
 
-from alpine_htmx_practice.core.models import BaseModel
+from gallagher.core.models import BaseModel
 
 if TYPE_CHECKING:
     from datetime import date
 
-    from alpine_htmx_practice.projects.models import Project
+    from gallagher.projects.models import Project
 
     TaskStatus = Literal["TODO", "IN_PROGRESS", "DONE"]
     TaskPriority = Literal[0, 1, 2]

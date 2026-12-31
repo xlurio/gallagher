@@ -1,7 +1,7 @@
 from django import forms
 
-from alpine_htmx_practice.core.forms.widgets import HTML5DateInput
-from alpine_htmx_practice.tasks.models import Task
+from gallagher.core.forms.widgets import HTML5DateInput
+from gallagher.tasks.models import Task
 
 
 class TaskForm(forms.ModelForm):

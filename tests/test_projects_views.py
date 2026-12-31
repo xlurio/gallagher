@@ -4,7 +4,7 @@ from http import HTTPStatus
 
 from django.urls import reverse
 
-from alpine_htmx_practice.projects.models import Project
+from gallagher.projects.models import Project
 
 
 def test_projects_list_page_renders_owned_projects(auth_client, project):

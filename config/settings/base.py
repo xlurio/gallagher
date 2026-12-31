@@ -7,8 +7,8 @@ from pathlib import Path
 import environ
 
 BASE_DIR = Path(__file__).resolve(strict=True).parent.parent.parent
-# alpine_htmx_practice/
-APPS_DIR = BASE_DIR / "alpine_htmx_practice"
+# gallagher/
+APPS_DIR = BASE_DIR / "gallagher"
 env = environ.Env()
 
 READ_DOT_ENV_FILE = env.bool("DJANGO_READ_DOT_ENV_FILE", default=False)
@@ -98,9 +98,9 @@ THIRD_PARTY_APPS = [
 ]
 
 LOCAL_APPS = [
-    "alpine_htmx_practice.core",
-    "alpine_htmx_practice.projects",
-    "alpine_htmx_practice.tasks",
+    "gallagher.core",
+    "gallagher.projects",
+    "gallagher.tasks",
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -108,7 +108,7 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 # MIGRATIONS
 # ------------------------------------------------------------------------------
 # https://docs.djangoproject.com/en/dev/ref/settings/#migration-modules
-MIGRATION_MODULES = {"sites": "alpine_htmx_practice.contrib.sites.migrations"}
+MIGRATION_MODULES = {"sites": "gallagher.contrib.sites.migrations"}
 
 # PASSWORDS
 # ------------------------------------------------------------------------------

@@ -4,7 +4,7 @@ from http import HTTPStatus
 
 from django.urls import reverse
 
-from alpine_htmx_practice.tasks.models import Task
+from gallagher.tasks.models import Task
 
 
 def test_task_list_requires_project_ownership(auth_client, project, other_project):

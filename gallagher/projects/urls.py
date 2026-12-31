@@ -1,10 +1,10 @@
 from django.urls import path
 
-from alpine_htmx_practice.projects.views import ProjectListItemView
-from alpine_htmx_practice.projects.views import ProjectsCreateView
-from alpine_htmx_practice.projects.views import ProjectsListView
-from alpine_htmx_practice.projects.views import ProjectsUpdateView
-from alpine_htmx_practice.projects.views import delete_project
+from gallagher.projects.views import ProjectListItemView
+from gallagher.projects.views import ProjectsCreateView
+from gallagher.projects.views import ProjectsListView
+from gallagher.projects.views import ProjectsUpdateView
+from gallagher.projects.views import delete_project
 
 app_name = "projects"
 

@@ -1,5 +1,5 @@
 [project]
-name = "alpine-htmx-practice"
+name = "gallagher"
 version = "0.1.0"
 description = "A practice exercise to review Alpine.js and HTMX concepts"
 readme = "README.md"
@@ -175,6 +175,6 @@ python_files = [
 
 [tool.coverage]
 # ==== Coverage ====
-run.include = [ "alpine_htmx_practice/**" ]
+run.include = [ "gallagher/**" ]
 run.omit = [ "*/migrations/*", "*/tests/*" ]
 run.plugins = [ "django_coverage_plugin" ]

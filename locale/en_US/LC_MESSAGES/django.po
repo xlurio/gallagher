@@ -1,4 +1,4 @@
-# Translations for the alpine-htmx-practice project
+# Translations for the gallagher project
 # Copyright (C) 2026 Lucas Calegario
 # Lucas Calegario <lucas.c.calegario@outlook.com>, 2026.
 #

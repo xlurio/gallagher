@@ -3,10 +3,10 @@ from __future__ import annotations
 import pytest
 from django.utils import timezone
 
-from alpine_htmx_practice.projects.models import Project
-from alpine_htmx_practice.tasks.models import Task
-from alpine_htmx_practice.tasks.models import TaskPriorityEnum
-from alpine_htmx_practice.tasks.models import TaskStatusEnum
+from gallagher.projects.models import Project
+from gallagher.tasks.models import Task
+from gallagher.tasks.models import TaskPriorityEnum
+from gallagher.tasks.models import TaskStatusEnum
 
 
 def test_project_owner_relationship(project, user, other_user):
