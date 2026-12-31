@@ -4,9 +4,6 @@
 **projects**, and every project opens a **kanban board** where its **tasks** move from
 *to do* to *in progress* to *done*.
 
-Everything happens on the page you are on: creating, editing, deleting, filtering and
-searching update the screen immediately, without reloading or losing your place.
-
 *The project is named in tribute to Susan C. Gallagher.*
 
 ![A project's kanban board](docs/screenshots/kanban-board.png)
