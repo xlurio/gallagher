@@ -12,6 +12,7 @@
       {% endblock title %}
     </title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#312e81" />
     <meta name="description"
           content="A practice exercise to review Alpine.js and HTMX concepts" />
     <meta name="author" content="Lucas Calegario" />
@@ -43,6 +44,8 @@
       <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js"
               integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"
               crossorigin="anonymous"></script>
+      <script src="https://kit.fontawesome.com/c61c77520d.js"
+              crossorigin="anonymous"></script>
       <!-- place project specific Javascript in this file -->
       {% block project_js %}
       {% endblock project_js %}
@@ -51,97 +54,115 @@
   <body class="{% block bodyclass %}{% endblock bodyclass %}"
         hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
     {% block body %}
-      <div class="mb-1">
-        <nav class="navbar navbar-expand-md navbar-light bg-light">
-          <div class="container-fluid">
-            <button class="navbar-toggler navbar-toggler-right"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#navbarSupportedContent"
-                    aria-controls="navbarSupportedContent"
-                    aria-expanded="false"
-                    aria-label="Toggle navigation">
-              <span class="navbar-toggler-icon"></span>
-            </button>
-            <a class="navbar-brand" href="{% url 'projects:list' %}">alpine-htmx-practice</a>
-            <div class="collapse navbar-collapse" id="navbarSupportedContent">
-              <ul class="navbar-nav me-auto">
-                <li class="nav-item active">
-                  <a class="nav-link"
-                     href="{% url 'projects:list' %}">Home <span class="visually-hidden">(current)</span></a>
-                </li>
-              </ul>
-              <ul class="navbar-nav ms-auto">
-                {% if user.is_authenticated %}
-                  <li class="nav-item">
-                    <span class="navbar-text me-2">{{ user.get_username }}</span>
-                  </li>
-                  <li class="nav-item">
-                    <form method="post" action="{% url 'logout' %}" class="d-inline">
-                      {% csrf_token %}
-                      <button type="submit" class="nav-link btn btn-link">Sign out</button>
-                    </form>
-                  </li>
-                {% else %}
-                  <li class="nav-item">
-                    <a class="nav-link" href="{% url 'login' %}">Sign in</a>
-                  </li>
-                  <li class="nav-item">
-                    <a class="nav-link" href="{% url 'signup' %}">Sign up</a>
-                  </li>
-                {% endif %}
-              </ul>
-            </div>
-          </div>
-        </nav>
-      </div>
-      {% if user.is_authenticated %}
-        <div x-data="{isSearching: false}" class="mx-2">
-          <input hx-get="{% url 'tasks:search' %}"
-                 hx-target="#searchResultsContainer"
-                 name="q"
-                 type="text"
-                 hx-trigger="keyup changed delay:400ms"
-                 @keyup="isSearching = true"
-                 @change="isSearching = true"
-                 @blur="isSearching = false"
-                 placeholder="Search task..."
-                 aria-label="Search"
-                 class="form-control" />
-          <div x-show="isSearching"
-               x-transition
-               @mousedown.prevent="isSearching = true"
-               class="position-relative w-100">
-            <ul id="searchResultsLoading" class="list-group hx-indicator">
-              <li class="list-group-item">
-                <div class="spinner-border text-primary" role="status">
-                  <span class="visually-hidden">Loading...</span>
-                </div>
+      <nav class="navbar navbar-expand-lg app-navbar sticky-top">
+        <div class="container-xl">
+          <a class="navbar-brand app-brand" href="{% url 'projects:list' %}">
+            <span class="app-brand-mark" aria-hidden="true">
+              <i class="fa-solid fa-layer-group"></i>
+            </span>
+            <span>alpine-htmx-practice</span>
+          </a>
+          <button class="navbar-toggler"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#navbarSupportedContent"
+                  aria-controls="navbarSupportedContent"
+                  aria-expanded="false"
+                  aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav me-auto align-items-lg-center gap-lg-1">
+              <li class="nav-item">
+                <a class="nav-link{% if request.resolver_match.namespace == 'projects' %} active{% endif %}"
+                   href="{% url 'projects:list' %}">Projects</a>
               </li>
             </ul>
-            <ul id="searchResultsContainer" class="list-group">
+            {% if user.is_authenticated %}
+              <div class="app-search"
+                   role="search"
+                   x-data="{ isSearching: false }"
+                   @keydown.escape="isSearching = false">
+                <div class="app-search-field">
+                  <i class="app-search-icon fa-solid fa-magnifying-glass"
+                     aria-hidden="true"></i>
+                  <input hx-get="{% url 'tasks:search' %}"
+                         hx-target="#searchResultsContainer"
+                         name="q"
+                         type="text"
+                         hx-trigger="keyup changed delay:400ms"
+                         @keyup="isSearching = true"
+                         @change="isSearching = true"
+                         @blur="isSearching = false"
+                         placeholder="Search tasks..."
+                         aria-label="Search"
+                         class="form-control" />
+                </div>
+                <div x-show="isSearching"
+                     x-transition
+                     @mousedown.prevent="isSearching = true"
+                     class="search-panel">
+                  <ul id="searchResultsLoading" class="list-group hx-indicator">
+                    <li class="list-group-item search-loading">
+                      <div class="spinner-border spinner-border-sm text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                      </div>
+                    </li>
+                  </ul>
+                  <ul id="searchResultsContainer" class="list-group">
+                  </ul>
+                </div>
+              </div>
+            {% endif %}
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+              {% if user.is_authenticated %}
+                <li class="nav-item">
+                  <span class="app-user-chip">
+                    <span class="app-avatar" aria-hidden="true">{{ user.get_username|slice:":1" }}</span>
+                    <span>{{ user.get_username }}</span>
+                  </span>
+                </li>
+                <li class="nav-item">
+                  <form method="post" action="{% url 'logout' %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost-light">Sign out</button>
+                  </form>
+                </li>
+              {% else %}
+                <li class="nav-item">
+                  <a class="nav-link" href="{% url 'login' %}">Sign in</a>
+                </li>
+                <li class="nav-item">
+                  <a class="btn btn-light-pill" href="{% url 'signup' %}">Sign up</a>
+                </li>
+              {% endif %}
             </ul>
           </div>
         </div>
-      {% endif %}
-      <div class="container">
-        {% if messages %}
-          {% for message in messages %}
-            <div class="alert alert-dismissible {% if message.tags %}alert-{{ message.tags }}{% endif %}">
-              {{ message }}
-              <button type="button"
-                      class="btn-close"
-                      data-bs-dismiss="alert"
-                      aria-label="Close"></button>
+      </nav>
+      <main class="app-main">
+        <div class="container-xl py-4 py-lg-5">
+          {% if messages %}
+            <div class="app-alerts mb-4">
+              {% for message in messages %}
+                <div class="alert alert-dismissible fade show {% if message.tags %}alert-{{ message.tags }}{% endif %}"
+                     role="alert">
+                  {{ message }}
+                  <button type="button"
+                          class="btn-close"
+                          data-bs-dismiss="alert"
+                          aria-label="Close"></button>
+                </div>
+              {% endfor %}
             </div>
-          {% endfor %}
-        {% endif %}
-        {% block main %}
-          {% block content %}
-            <p>Use this document as a way to quick start any new project.</p>
-          {% endblock content %}
-        {% endblock main %}
-      </div>
+          {% endif %}
+          {% block main %}
+            {% block content %}
+              <p>Use this document as a way to quick start any new project.</p>
+            {% endblock content %}
+          {% endblock main %}
+        </div>
+      </main>
     {% endblock body %}
     <!-- /container -->
     {% block modal %}

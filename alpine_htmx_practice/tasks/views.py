@@ -145,6 +145,20 @@ class TasksCreateView(
 
         self._logger.info("Task created", extra={"task_id": form.instance.pk})
 
+        if self.request.headers.get("hx-request") == "true":
+            # The new task belongs inside its kanban column and the column
+            # counts change, so htmx receives the rebuilt board instead of a
+            # bare card inserted at the top of the board. The form includes
+            # the task filter form values, so the active filters are kept.
+            return render_kanban_board(
+                self.request,
+                get_filtered_tasks(
+                    self.object.project_id,
+                    self.request.POST,
+                    self.request.user,
+                ),
+            )
+
         return response
 
     def get_context_data(self, **kwargs):
@@ -156,7 +170,7 @@ class TasksCreateView(
                     kwargs={"project_id": self.get_project().pk},
                 ),
                 "hx_target": "#tasksList",
-                "hx_swap": "afterbegin",
+                "hx_swap": "innerHTML",
                 "action_to_call": "Create",
             },
         )

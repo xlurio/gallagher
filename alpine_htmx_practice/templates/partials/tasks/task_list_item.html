@@ -3,22 +3,34 @@
      hx-get="{% url 'tasks:update' pk=task.pk %}"
      hx-target="#taskFormContainer"
      role="button"
-     class="row bg-white">
-  <div class="row">
-    <div class="col" scope="row">
-      <h5>{{ task.title }}</h5>
-    </div>
-    <div class="col text-end">{{ task.get_status_display|capfirst }}</div>
-  </div>
-  <div class="row">
-    <div class="col">{{ task.get_priority_display|capfirst }}</div>
-    <div class="col text-end">
+     tabindex="0"
+     class="card task-card">
+  <div class="card-body">
+    <div class="d-flex align-items-start justify-content-between gap-2">
+      <h5 class="task-title">{{ task.title }}</h5>
       <button type="button"
-              class="btn btn-danger"
+              class="btn btn-sm btn-icon btn-soft-danger task-delete"
               hx-delete="{% url 'tasks:delete' pk=task.pk %}"
               hx-target="#task{{ task.pk }}"
               hx-swap="outerHTML"
-              hx-on:click="event.stopPropagation()">Delete</button>
+              hx-confirm="Delete this task?"
+              hx-on:click="event.stopPropagation()"
+              aria-label="Delete task">
+        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+      </button>
+    </div>
+    {% if task.description %}
+      <p class="task-description">{{ task.description|truncatechars:90 }}</p>
+    {% endif %}
+    <div class="task-meta">
+      <span class="badge-soft priority-{{ task.priority }}">{{ task.get_priority_display|capfirst }}</span>
+      <span class="badge-soft badge-soft-neutral">{{ task.get_status_display|capfirst }}</span>
+      {% if task.due_date %}
+        <span class="task-due">
+          <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+          {{ task.due_date|date:"M j" }}
+        </span>
+      {% endif %}
     </div>
   </div>
 </div>

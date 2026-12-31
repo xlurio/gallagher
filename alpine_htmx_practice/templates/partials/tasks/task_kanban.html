@@ -1,12 +1,23 @@
 {% for column in kanban_columns %}
-  <div class="col">
-    <h4>{{ column.label|capfirst }}</h4>
-    <div id="taskColumn{{ column.value }}"
-         class="task-column"
-         data-status="{{ column.value }}">
-      {% for task in column.tasks %}
-        {% include "partials/tasks/task_list_item.html" with task=task %}
-      {% endfor %}
-    </div>
+  <div class="col-12 col-lg-4">
+    <section class="kanban-column h-100 status-{{ column.value|lower }}">
+      <header class="kanban-column-header">
+        <div class="d-flex align-items-center gap-2">
+          <span class="status-dot" aria-hidden="true"></span>
+          <h2 class="kanban-column-title">{{ column.label|capfirst }}</h2>
+        </div>
+        <span class="kanban-count" title="Tasks in this column">{{ column.tasks|length }}</span>
+      </header>
+      <div id="taskColumn{{ column.value }}"
+           class="task-column"
+           data-status="{{ column.value }}">
+        {% if not column.tasks %}
+          <div class="task-column-empty">Drop tasks here</div>
+        {% endif %}
+        {% for task in column.tasks %}
+          {% include "partials/tasks/task_list_item.html" with task=task %}
+        {% endfor %}
+      </div>
+    </section>
   </div>
 {% endfor %}

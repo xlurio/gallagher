@@ -1,13 +1,19 @@
 {% extends "base.html" %}
 
-{% block title %}Page not found{% endblock title %}
+{% block title %}
+  Page not found
+{% endblock title %}
 {% block content %}
-  <h1>Page not found</h1>
-  <p>
-    {% if exception %}
-      {{ exception }}
-    {% else %}
-      This is not the page you were looking for.
-    {% endif %}
-  </p>
+  <div class="error-page">
+    <p class="error-code">404</p>
+    <h1 class="error-title">Page not found</h1>
+    <p class="error-text">
+      {% if exception %}
+        {{ exception }}
+      {% else %}
+        This is not the page you were looking for.
+      {% endif %}
+    </p>
+    <a href="{% url 'projects:list' %}" class="btn btn-primary mt-3">Back to projects</a>
+  </div>
 {% endblock content %}

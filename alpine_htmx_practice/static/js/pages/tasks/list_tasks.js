@@ -59,6 +59,7 @@ window.addEventListener("load", () => {
         group: "tasks",
         animation: 150,
         forceFallback: true,
+        draggable: "[data-status-url]",
         filter: ".btn",
         onEnd: (event) => {
           if (event.from === event.to) {

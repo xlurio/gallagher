@@ -1,5 +1,6 @@
 from typing import TYPE_CHECKING
 
+from django.db.models import Count
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
@@ -28,6 +29,7 @@ class ProjectsListView(HtmxLoginRequiredMixin, ListView):
         return (
             Project.objects.filter(owner=self.request.user)
             .select_related("owner")
+            .annotate(task_count=Count("task"))
             .order_by("-created_at")
         )
 
@@ -100,7 +102,9 @@ class ProjectListItemView(HtmxLoginRequiredMixin, DetailView):
     template_name = "partials/projects/project_list_item.html"
 
     def get_queryset(self):
-        return Project.objects.filter(owner=self.request.user)
+        return Project.objects.filter(owner=self.request.user).annotate(
+            task_count=Count("task"),
+        )
 
 
 @htmx_login_required

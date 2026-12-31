@@ -3,42 +3,55 @@
 {% load crispy_forms_tags %}
 {% load static %}
 
+{% block title %}
+  {{ project.name }} · Tasks
+{% endblock title %}
 {% block project_js %}
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"
           defer></script>
 {% endblock project_js %}
 {% block content %}
-  <h2>{{ project.name }}</h2>
-  <h3>Tasks</h3>
-  <div class="container">
-    <div class="row">
-      <div class="col">
-        <button type="button"
-                class="btn btn-primary"
-                hx-get="{% url 'tasks:create' project_id=project.pk %}"
-                hx-target="#taskFormContainer"
-                data-bs-toggle="modal"
-                data-bs-target="#taskFormModal">Create task</button>
-      </div>
-      <div class="col text-end">
-        <button type="button"
-                class="btn btn-primary"
-                data-bs-toggle="offcanvas"
-                data-bs-target="#filterOffcanvas"
-                aria-controls="filterOffcanvas">Filter</button>
-      </div>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'projects:list' %}">Projects</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ project.name }}</span>
+  </nav>
+  <div class="page-header">
+    <div>
+      <p class="page-eyebrow">Kanban board</p>
+      <h1 class="page-title">{{ project.name }}</h1>
+      <p class="page-subtitle">{{ project.description }}</p>
     </div>
-    <div id="tasksList" class="row">{% include "partials/tasks/task_kanban.html" %}</div>
-    {% if open_task %}
-      {# Fetches the requested task's form into the modal; list_tasks.js shows it. #}
+    <div class="page-actions">
       <button type="button"
-              id="autoOpenTaskButton"
-              class="d-none"
-              hx-get="{% url 'tasks:update' pk=open_task.pk %}"
+              class="btn btn-outline-secondary"
+              data-bs-toggle="offcanvas"
+              data-bs-target="#filterOffcanvas"
+              aria-controls="filterOffcanvas">
+        <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+        Filter
+      </button>
+      <button type="button"
+              class="btn btn-primary"
+              hx-get="{% url 'tasks:create' project_id=project.pk %}"
               hx-target="#taskFormContainer"
-              hx-swap="innerHTML"></button>
-    {% endif %}
+              data-bs-toggle="modal"
+              data-bs-target="#taskFormModal">
+        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+        Create task
+      </button>
+    </div>
   </div>
+  <div id="tasksList" class="row g-4 kanban-board">{% include "partials/tasks/task_kanban.html" %}</div>
+  {% if open_task %}
+    {# Fetches the requested task's form into the modal; list_tasks.js shows it. #}
+    <button type="button"
+            id="autoOpenTaskButton"
+            class="d-none"
+            hx-get="{% url 'tasks:update' pk=open_task.pk %}"
+            hx-target="#taskFormContainer"
+            hx-swap="innerHTML"></button>
+  {% endif %}
 {% endblock content %}
 {% block modal %}
   <div class="modal fade"
@@ -46,16 +59,23 @@
        tabindex="-1"
        aria-labelledby="taskFormModal"
        aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
       <div id="taskFormContainer" class="modal-content"></div>
     </div>
   </div>
-  <div class="offcanvas offcanvas-end"
+  <div class="offcanvas offcanvas-end app-offcanvas"
        tabindex="-1"
        id="filterOffcanvas"
        aria-labelledby="filterOffcanvasLabel">
     <div class="offcanvas-header">
-      <h5 class="offcanvas-title" id="filterOffcanvasLabel">Offcanvas</h5>
+      <div>
+        <h5 class="offcanvas-title" id="filterOffcanvasLabel">Filter tasks</h5>
+        <p class="offcanvas-subtitle mb-0">Narrow the board by status or priority.</p>
+      </div>
+      <button type="button"
+              class="btn-close"
+              data-bs-dismiss="offcanvas"
+              aria-label="Close"></button>
     </div>
     <div class="offcanvas-body">
       <form id="taskFilterForm"
@@ -64,14 +84,16 @@
             hx-swap="innerHTML"
             hx-push-url="true">
         {{ filter.form|crispy }}
-        <button id="taskFilterClearBtn"
-                type="button"
-                class="btn btn-secondary"
-                hx-get="{% url 'tasks:list' project_id=project.id %}"
-                hx-target="#tasksList"
-                hx-swap="innerHTML"
-                hx-push-url="true">Clear</button>
-        <button type="submit" class="btn btn-primary">Filter</button>
+        <div class="filter-actions">
+          <button id="taskFilterClearBtn"
+                  type="button"
+                  class="btn btn-outline-secondary flex-fill"
+                  hx-get="{% url 'tasks:list' project_id=project.id %}"
+                  hx-target="#tasksList"
+                  hx-swap="innerHTML"
+                  hx-push-url="true">Clear</button>
+          <button type="submit" class="btn btn-primary flex-fill">Apply</button>
+        </div>
       </form>
     </div>
   </div>

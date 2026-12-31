@@ -1,7 +1,15 @@
 {% load crispy_forms_tags %}
 
 <div class="modal-header">
-  <h3 class="modal-title fs-5">{{ action_to_call }} Project</h3>
+  <div class="d-flex align-items-center gap-3">
+    <span class="modal-icon" aria-hidden="true">
+      <i class="fa-solid fa-folder-plus"></i>
+    </span>
+    <div>
+      <h3 class="modal-title fs-5">{{ action_to_call }} Project</h3>
+      <p class="modal-subtitle mb-0">Give your project a clear name and a short description.</p>
+    </div>
+  </div>
   <button type="button"
           class="btn-close"
           data-bs-dismiss="modal"

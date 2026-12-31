@@ -23,6 +23,7 @@ def test_create_task_form_returns_modal_partial(auth_client, project):
         in content
     )
     assert 'hx-target="#tasksList"' in content
+    assert 'hx-swap="innerHTML"' in content
     assert "<html" not in content
 
 
@@ -45,6 +46,68 @@ def test_create_task_valid_returns_task_list_item(auth_client, project):
     assert task.project == project
     assert task.priority == TaskPriorityEnum.HIGH
     assert task.title in response.content.decode()
+
+
+def test_create_task_htmx_request_rebuilds_kanban_in_status_column(
+    auth_client,
+    project,
+):
+    response = auth_client.post(
+        reverse("tasks:create", kwargs={"project_id": project.pk}),
+        {
+            "title": "Column Task",
+            "description": "",
+            "status": TaskStatusEnum.IN_PROGRESS,
+            "priority": TaskPriorityEnum.HIGH,
+            "due_date": "",
+        },
+        HTTP_HX_REQUEST="true",
+    )
+
+    task = Task.objects.get(title="Column Task")
+    assert response.status_code == HTTPStatus.OK
+    assert response["HX-Retarget"] == "#tasksList"
+    assert response["HX-Reswap"] == "innerHTML"
+    assert "partials/tasks/task_kanban.html" in [t.name for t in response.templates]
+    columns = {
+        column["value"]: column["tasks"]
+        for column in response.context["kanban_columns"]
+    }
+    assert task in columns[TaskStatusEnum.IN_PROGRESS]
+    assert task not in columns[TaskStatusEnum.TODO]
+    content = response.content.decode()
+    assert task.title in content
+    assert 'id="taskColumnIN_PROGRESS"' in content
+
+
+def test_create_task_htmx_request_preserves_active_filters(
+    auth_client,
+    project,
+    make_task,
+):
+    visible = make_task(project, title="Visible todo", status=TaskStatusEnum.TODO)
+
+    response = auth_client.post(
+        reverse("tasks:create", kwargs={"project_id": project.pk}),
+        {
+            "title": "Filtered out task",
+            "description": "",
+            "status": TaskStatusEnum.DONE,
+            "priority": TaskPriorityEnum.HIGH,
+            "due_date": "",
+            "status__in": [TaskStatusEnum.TODO],
+        },
+        HTTP_HX_REQUEST="true",
+    )
+
+    assert response.status_code == HTTPStatus.OK
+    columns = {
+        column["value"]: column["tasks"]
+        for column in response.context["kanban_columns"]
+    }
+    assert columns[TaskStatusEnum.TODO] == [visible]
+    assert columns[TaskStatusEnum.DONE] == []
+    assert "Filtered out task" not in response.content.decode()
 
 
 def test_create_task_invalid_returns_422_and_retargets_modal(auth_client, project):

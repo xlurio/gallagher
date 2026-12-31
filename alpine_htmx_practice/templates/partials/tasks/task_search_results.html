@@ -1,14 +1,18 @@
 {% for task in tasks %}
   <li class="list-group-item list-group-item-action">
-    <a class="d-block text-reset text-decoration-none"
+    <a class="search-result-link"
        href="{% url 'tasks:list' project_id=task.project_id %}?task={{ task.pk }}">
-      <div class="row">
-        <div class="col">{{ task.title }}</div>
-        <div class="col">{{ task.status }}</div>
-      </div>
-      <div class="row">
-        <div class="col">{{ task.description|truncatechars:100 }}</div>
-      </div>
+      <span class="search-result-header">
+        <span class="search-result-title">{{ task.title }}</span>
+        <span class="badge-soft badge-soft-neutral">{{ task.get_status_display|capfirst }}</span>
+      </span>
+      {% if task.description %}
+        <span class="search-result-description">{{ task.description|truncatechars:100 }}</span>
+      {% endif %}
     </a>
+  </li>
+{% empty %}
+  <li class="list-group-item search-empty">
+    <span>No tasks match your search.</span>
   </li>
 {% endfor %}
