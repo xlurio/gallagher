@@ -16,8 +16,10 @@ from django.views.generic import DetailView
 from django.views.generic import UpdateView
 from django_filters.views import FilterView
 
+from alpine_htmx_practice.core.views import HtmxLoginRequiredMixin
 from alpine_htmx_practice.core.views import HtmxModalFormMixin
 from alpine_htmx_practice.core.views import ViewLoggerMixin
+from alpine_htmx_practice.core.views import htmx_login_required
 from alpine_htmx_practice.projects.models import Project
 from alpine_htmx_practice.tasks.filtersets import TaskFilterSet
 from alpine_htmx_practice.tasks.filtersets import TaskTermSearchFilterSet
@@ -27,6 +29,7 @@ from alpine_htmx_practice.tasks.models import Task
 from alpine_htmx_practice.tasks.models import TaskStatusEnum
 
 if TYPE_CHECKING:
+    from django.contrib.auth.models import User
     from django.db.models import QuerySet
     from django.forms import ModelForm
 
@@ -43,9 +46,16 @@ def group_tasks_by_status(queryset: QuerySet[Task]) -> list[dict[str, object]]:
     ]
 
 
-def get_filtered_tasks(project_id: int, data: QueryDict) -> QuerySet[Task]:
-    """Return the project's tasks narrowed by the submitted task filter values."""
-    tasks = Task.objects.filter(project_id=project_id)
+def get_filtered_tasks(
+    project_id: int,
+    data: QueryDict,
+    user: User,
+) -> QuerySet[Task]:
+    """Return the user's tasks for the project narrowed by the submitted filters."""
+    tasks = Task.objects.filter(
+        project_id=project_id,
+        project__owner=user,
+    ).select_related("project")
     return TaskFilterSet(data, queryset=tasks).qs
 
 
@@ -61,20 +71,30 @@ def render_kanban_board(request: HttpRequest, queryset: QuerySet[Task]) -> HttpR
     return response
 
 
-class TasksListView(FilterView):
+class TasksListView(HtmxLoginRequiredMixin, FilterView):
     model = Task
     filterset_class = TaskFilterSet
 
     def get_queryset(self):
-        return super().get_queryset().filter(project_id=self.kwargs["project_id"])
+        return Task.objects.filter(
+            project_id=self.kwargs["project_id"],
+            project__owner=self.request.user,
+        ).select_related("project")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["project"] = get_object_or_404(Project, pk=self.kwargs["project_id"])
+        context["project"] = self.get_project()
         context["open_task"] = self.get_open_task()
         context["kanban_columns"] = group_tasks_by_status(self.object_list)
 
         return context
+
+    def get_project(self) -> Project:
+        return get_object_or_404(
+            Project,
+            pk=self.kwargs["project_id"],
+            owner=self.request.user,
+        )
 
     def get_open_task(self) -> Task | None:
         """Return the task requested via ``?task=<pk>``, if any.
@@ -89,6 +109,7 @@ class TasksListView(FilterView):
         return Task.objects.filter(
             pk=int(task_pk),
             project_id=self.kwargs["project_id"],
+            project__owner=self.request.user,
         ).first()
 
     def get_template_names(self):
@@ -100,14 +121,26 @@ class TasksListView(FilterView):
         return ["pages/tasks/list_tasks.html"]
 
 
-class TasksCreateView(HtmxModalFormMixin, ViewLoggerMixin, CreateView):
+class TasksCreateView(
+    HtmxLoginRequiredMixin,
+    HtmxModalFormMixin,
+    ViewLoggerMixin,
+    CreateView,
+):
     model = Task
     form_class = TaskForm
     template_name = "partials/tasks/task_form.html"
     htmx_form_target = "#taskFormContainer"
 
+    def get_project(self) -> Project:
+        return get_object_or_404(
+            Project,
+            pk=self.kwargs["project_id"],
+            owner=self.request.user,
+        )
+
     def form_valid(self, form: ModelForm[Task]):
-        form.instance.project = get_object_or_404(Project, pk=self.kwargs["project_id"])
+        form.instance.project = self.get_project()
         response = super().form_valid(form)
 
         self._logger.info("Task created", extra={"task_id": form.instance.pk})
@@ -120,7 +153,7 @@ class TasksCreateView(HtmxModalFormMixin, ViewLoggerMixin, CreateView):
             {
                 "hx_post": reverse(
                     "tasks:create",
-                    kwargs={"project_id": self.kwargs["project_id"]},
+                    kwargs={"project_id": self.get_project().pk},
                 ),
                 "hx_target": "#tasksList",
                 "hx_swap": "afterbegin",
@@ -134,11 +167,21 @@ class TasksCreateView(HtmxModalFormMixin, ViewLoggerMixin, CreateView):
         return reverse("tasks:list-item", kwargs={"pk": self.object.pk})
 
 
-class TasksUpdateView(HtmxModalFormMixin, ViewLoggerMixin, UpdateView):
+class TasksUpdateView(
+    HtmxLoginRequiredMixin,
+    HtmxModalFormMixin,
+    ViewLoggerMixin,
+    UpdateView,
+):
     model = Task
     form_class = TaskForm
     template_name = "partials/tasks/task_form.html"
     htmx_form_target = "#taskFormContainer"
+
+    def get_queryset(self):
+        return Task.objects.filter(project__owner=self.request.user).select_related(
+            "project",
+        )
 
     def form_valid(self, form: ModelForm[Task]):
         previous_status = self.get_object().status
@@ -160,7 +203,11 @@ class TasksUpdateView(HtmxModalFormMixin, ViewLoggerMixin, UpdateView):
         # filter form values, so the board keeps the filters the user applied.
         return render_kanban_board(
             self.request,
-            get_filtered_tasks(self.object.project_id, self.request.POST),
+            get_filtered_tasks(
+                self.object.project_id,
+                self.request.POST,
+                self.request.user,
+            ),
         )
 
     def get_context_data(self, **kwargs):
@@ -180,15 +227,20 @@ class TasksUpdateView(HtmxModalFormMixin, ViewLoggerMixin, UpdateView):
         return reverse("tasks:list-item", kwargs={"pk": self.object.pk})
 
 
-class TaskListItemView(DetailView):
+class TaskListItemView(HtmxLoginRequiredMixin, DetailView):
     model = Task
     context_object_name = "task"
     template_name = "partials/tasks/task_list_item.html"
 
+    def get_queryset(self):
+        return Task.objects.filter(project__owner=self.request.user)
 
+
+@htmx_login_required
 @require_http_methods(["DELETE"])
 def delete_task(request: HttpRequest, **kwargs) -> HttpResponse:
-    get_object_or_404(Task, pk=kwargs["pk"]).delete()
+    task = get_object_or_404(Task, pk=kwargs["pk"], project__owner=request.user)
+    task.delete()
 
     logging.getLogger(inspect.currentframe().f_code.co_name).info(
         "Task deleted",
@@ -199,9 +251,10 @@ def delete_task(request: HttpRequest, **kwargs) -> HttpResponse:
     return HttpResponse(status=200)
 
 
+@htmx_login_required
 @require_http_methods(["POST"])
 def update_task_status(request: HttpRequest, **kwargs) -> HttpResponse:
-    task = get_object_or_404(Task, pk=kwargs["pk"])
+    task = get_object_or_404(Task, pk=kwargs["pk"], project__owner=request.user)
     previous_status = task.status
 
     form = TaskStatusForm(request.POST, instance=task)
@@ -223,12 +276,17 @@ def update_task_status(request: HttpRequest, **kwargs) -> HttpResponse:
     # leaves its old column and appears in the new one.
     return render_kanban_board(
         request,
-        get_filtered_tasks(task.project_id, request.POST),
+        get_filtered_tasks(task.project_id, request.POST, request.user),
     )
 
 
-class TaskSearchView(FilterView):
+class TaskSearchView(HtmxLoginRequiredMixin, FilterView):
     model = Task
     filterset_class = TaskTermSearchFilterSet
     context_object_name = "tasks"
     template_name = "partials/tasks/task_search_results.html"
+
+    def get_queryset(self):
+        return Task.objects.filter(project__owner=self.request.user).select_related(
+            "project",
+        )

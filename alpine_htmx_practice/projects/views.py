@@ -9,25 +9,37 @@ from django.views.generic import DetailView
 from django.views.generic import ListView
 from django.views.generic import UpdateView
 
+from alpine_htmx_practice.core.views import HtmxLoginRequiredMixin
 from alpine_htmx_practice.core.views import HtmxModalFormMixin
 from alpine_htmx_practice.core.views import ViewLoggerMixin
+from alpine_htmx_practice.core.views import htmx_login_required
+from alpine_htmx_practice.projects.forms import ProjectForm
 from alpine_htmx_practice.projects.models import Project
 
 if TYPE_CHECKING:
     from django.http import HttpRequest
 
 
-class ProjectsListView(ListView):
+class ProjectsListView(HtmxLoginRequiredMixin, ListView):
     model = Project
     template_name = "pages/projects/list_projects.html"
 
     def get_queryset(self):
-        return super().get_queryset().order_by("-created_at")
+        return (
+            Project.objects.filter(owner=self.request.user)
+            .select_related("owner")
+            .order_by("-created_at")
+        )
 
 
-class ProjectsCreateView(HtmxModalFormMixin, ViewLoggerMixin, CreateView):
+class ProjectsCreateView(
+    HtmxLoginRequiredMixin,
+    HtmxModalFormMixin,
+    ViewLoggerMixin,
+    CreateView,
+):
     model = Project
-    fields = ["name", "description"]
+    form_class = ProjectForm
     template_name = "partials/projects/project_form.html"
     htmx_form_target = "#projectFormContainer"
 
@@ -45,6 +57,7 @@ class ProjectsCreateView(HtmxModalFormMixin, ViewLoggerMixin, CreateView):
         return context
 
     def form_valid(self, form):
+        form.instance.owner = self.request.user
         response = super().form_valid(form)
 
         self._logger.info("Project created", extra={"project_id": form.instance.pk})
@@ -55,11 +68,14 @@ class ProjectsCreateView(HtmxModalFormMixin, ViewLoggerMixin, CreateView):
         return reverse("projects:list-item", kwargs={"pk": self.object.pk})
 
 
-class ProjectsUpdateView(HtmxModalFormMixin, UpdateView):
+class ProjectsUpdateView(HtmxLoginRequiredMixin, HtmxModalFormMixin, UpdateView):
     model = Project
-    fields = ["name", "description"]
+    form_class = ProjectForm
     template_name = "partials/projects/project_form.html"
     htmx_form_target = "#projectFormContainer"
+
+    def get_queryset(self):
+        return Project.objects.filter(owner=self.request.user)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -78,15 +94,20 @@ class ProjectsUpdateView(HtmxModalFormMixin, UpdateView):
         return reverse("projects:list-item", kwargs={"pk": self.object.pk})
 
 
-class ProjectListItemView(DetailView):
+class ProjectListItemView(HtmxLoginRequiredMixin, DetailView):
     model = Project
     context_object_name = "project"
     template_name = "partials/projects/project_list_item.html"
 
+    def get_queryset(self):
+        return Project.objects.filter(owner=self.request.user)
 
+
+@htmx_login_required
 @require_http_methods(["DELETE"])
 def delete_project(request: HttpRequest, **kwargs) -> HttpResponse:
-    get_object_or_404(Project, pk=kwargs["pk"]).delete()
+    project = get_object_or_404(Project, pk=kwargs["pk"], owner=request.user)
+    project.delete()
     # htmx does not swap on 204 by default, so return an empty 200 to let
     # hx-swap="outerHTML" remove the element from the DOM.
     return HttpResponse(status=200)

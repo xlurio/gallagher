@@ -65,43 +65,65 @@
             </button>
             <a class="navbar-brand" href="{% url 'projects:list' %}">alpine-htmx-practice</a>
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
-              <ul class="navbar-nav mr-auto">
+              <ul class="navbar-nav me-auto">
                 <li class="nav-item active">
                   <a class="nav-link"
                      href="{% url 'projects:list' %}">Home <span class="visually-hidden">(current)</span></a>
                 </li>
               </ul>
+              <ul class="navbar-nav ms-auto">
+                {% if user.is_authenticated %}
+                  <li class="nav-item">
+                    <span class="navbar-text me-2">{{ user.get_username }}</span>
+                  </li>
+                  <li class="nav-item">
+                    <form method="post" action="{% url 'logout' %}" class="d-inline">
+                      {% csrf_token %}
+                      <button type="submit" class="nav-link btn btn-link">Sign out</button>
+                    </form>
+                  </li>
+                {% else %}
+                  <li class="nav-item">
+                    <a class="nav-link" href="{% url 'login' %}">Sign in</a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" href="{% url 'signup' %}">Sign up</a>
+                  </li>
+                {% endif %}
+              </ul>
             </div>
           </div>
         </nav>
       </div>
-      <div x-data="{isSearching: false}" class="mx-2">
-        <input hx-get="{% url 'tasks:search' %}"
-               hx-target="#searchResultsContainer"
-               name="q"
-               type="text"
-               hx-trigger="keyup changed delay:400ms"
-               @keyup="isSearching = true"
-               @change="isSearching = true"
-               @blur="isSearching = false"
-               placeholder="Search task..."
-               aria-label="Search"
-               class="form-control" />
-        <div x-show="isSearching"
-             x-transition
-             @mousedown.prevent="isSearching = true"
-             class="position-relative w-100">
-          <ul id="searchResultsLoading" class="list-group hx-indicator">
-            <li class="list-group-item">
-              <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-              </div>
-            </li>
-          </ul>
-          <ul id="searchResultsContainer" class="list-group">
-          </ul>
+      {% if user.is_authenticated %}
+        <div x-data="{isSearching: false}" class="mx-2">
+          <input hx-get="{% url 'tasks:search' %}"
+                 hx-target="#searchResultsContainer"
+                 name="q"
+                 type="text"
+                 hx-trigger="keyup changed delay:400ms"
+                 @keyup="isSearching = true"
+                 @change="isSearching = true"
+                 @blur="isSearching = false"
+                 placeholder="Search task..."
+                 aria-label="Search"
+                 class="form-control" />
+          <div x-show="isSearching"
+               x-transition
+               @mousedown.prevent="isSearching = true"
+               class="position-relative w-100">
+            <ul id="searchResultsLoading" class="list-group hx-indicator">
+              <li class="list-group-item">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+              </li>
+            </ul>
+            <ul id="searchResultsContainer" class="list-group">
+            </ul>
+          </div>
         </div>
-      </div>
+      {% endif %}
       <div class="container">
         {% if messages %}
           {% for message in messages %}
