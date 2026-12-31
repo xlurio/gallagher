@@ -9,7 +9,8 @@
 </div>
 <form hx-post="{{ hx_post }}"
       hx-target="{{ hx_target }}"
-      hx-swap="{{ hx_swap }}">
+      hx-swap="{{ hx_swap }}"
+      hx-include="#taskFilterForm">
   <div class="modal-body">
     {% csrf_token %}
     {{ form|crispy }}

@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 from django.http import HttpRequest
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
+from django.shortcuts import render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 from django.views.generic import CreateView
@@ -20,7 +21,20 @@ from alpine_htmx_practice.tasks.models import Task
 from alpine_htmx_practice.tasks.models import TaskStatusEnum
 
 if TYPE_CHECKING:
+    from django.db.models import QuerySet
     from django.forms import ModelForm
+
+
+def group_tasks_by_status(queryset: QuerySet[Task]) -> list[dict[str, object]]:
+    """Split tasks into one group per kanban status column."""
+    tasks_by_status: defaultdict[str, list[Task]] = defaultdict(list)
+    for task in queryset:
+        tasks_by_status[task.status].append(task)
+
+    return [
+        {"value": value, "label": label, "tasks": tasks_by_status[value]}
+        for value, label in TaskStatusEnum.choices
+    ]
 
 
 class TasksListView(FilterView):
@@ -28,36 +42,15 @@ class TasksListView(FilterView):
     filterset_class = TaskFilterSet
 
     def get_queryset(self):
-        status_filter = self.request.GET.get("status")
-
-        return (
-            super()
-            .get_queryset()
-            .filter(
-                project_id=self.kwargs["project_id"],
-                **({"status": status_filter} if status_filter else {}),
-            )
-        )
+        return super().get_queryset().filter(project_id=self.kwargs["project_id"])
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["project"] = get_object_or_404(Project, pk=self.kwargs["project_id"])
         context["open_task"] = self.get_open_task()
-        context["status_list"] = TaskStatusEnum.choices
-        context["kanban_columns"] = self.get_kanban_columns()
+        context["kanban_columns"] = group_tasks_by_status(self.object_list)
 
         return context
-
-    def get_kanban_columns(self) -> list[dict[str, object]]:
-        """Split the filtered tasks into one group per kanban status column."""
-        tasks_by_status: defaultdict[str, list[Task]] = defaultdict(list)
-        for task in self.object_list:
-            tasks_by_status[task.status].append(task)
-
-        return [
-            {"value": value, "label": label, "tasks": tasks_by_status[value]}
-            for value, label in TaskStatusEnum.choices
-        ]
 
     def get_open_task(self) -> Task | None:
         """Return the task requested via ``?task=<pk>``, if any.
@@ -76,11 +69,8 @@ class TasksListView(FilterView):
 
     def get_template_names(self):
         if self.request.headers.get("hx-request") == "true":
-            # A request with a `status` parameter fills a single kanban column;
-            # any other htmx request (e.g. the task filter form) swaps the whole
-            # board so every column is re-rendered with the filtered tasks.
-            if self.request.GET.get("status"):
-                return ["partials/tasks/task_partial_list.html"]
+            # Any htmx request (e.g. the task filter form) swaps the whole board
+            # so every column is re-rendered with the filtered tasks.
             return ["partials/tasks/task_kanban.html"]
 
         return ["pages/tasks/list_tasks.html"]
@@ -121,6 +111,29 @@ class TasksUpdateView(HtmxModalFormMixin, UpdateView):
     form_class = TaskForm
     template_name = "partials/tasks/task_form.html"
     htmx_form_target = "#taskFormContainer"
+
+    def form_valid(self, form: ModelForm[Task]):
+        response = super().form_valid(form)
+        if "status" not in form.changed_data:
+            return response
+
+        # Changing the status moves the task to another kanban column, so the
+        # whole board is re-rendered instead of swapping the task in place in
+        # the column the modal was opened from.
+        board_response = render(
+            self.request,
+            "partials/tasks/task_kanban.html",
+            {"kanban_columns": group_tasks_by_status(self.get_filtered_tasks())},
+        )
+        board_response["HX-Retarget"] = "#tasksList"
+        board_response["HX-Reswap"] = "innerHTML"
+        return board_response
+
+    def get_filtered_tasks(self) -> QuerySet[Task]:
+        tasks = Task.objects.filter(project_id=self.object.project_id)
+        # The modal form includes the task filter form values, so the board is
+        # rebuilt with the same filters the user had applied.
+        return TaskFilterSet(self.request.POST, queryset=tasks).qs
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
